@@ -63,8 +63,11 @@ export function mountGrowth(api) {
         new Option('近 7 天', '7'),
         new Option('近 30 天', '30'),
       );
-      if (id === 'atlas-month') select.append(new Option('全部日期', 'all'));
-      for (const month of monthsFor(a))
+      select.append(new Option('全部日期', 'all'));
+      const months = monthsFor(a);
+      for (const year of new Set(months.map((month) => month.slice(0, 4))))
+        select.append(new Option(year + ' 年全年', year));
+      for (const month of months)
         select.append(new Option(month.replace('-', ' 年 ') + ' 月', month));
       select.value = value;
     }

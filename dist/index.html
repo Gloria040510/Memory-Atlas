@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="theme-color" content="#111215" />
     <meta
@@ -114,7 +114,6 @@
       </div>
     </header>
     <main>
-      <h1 class="visually-hidden">回声档案</h1>
       <div class="atlas-stage">
         <section
           id="atlas"
@@ -122,6 +121,10 @@
           aria-label="星图工作区"
           tabindex="-1"
         >
+          <header class="workspace-heading">
+            <h1>对话档案</h1>
+            <button class="button quiet" type="button" id="model-open">AI 整理</button>
+          </header>
           <div class="atlas-panel">
             <div class="toolbar">
               <div class="toolbar-start">
@@ -305,6 +308,33 @@
         </div>
       </div>
     </dialog>
+    <dialog id="model-dialog" aria-labelledby="model-title">
+      <form id="model-form" class="dialog-body" autocomplete="off">
+        <button type="button" class="icon-button close-dialog" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+        <h2 id="model-title">AI 整理</h2>
+        <fieldset id="model-inputs" class="model-inputs">
+          <label>分析范围<select id="model-scope"></select></label>
+          <label>Base URL<input id="model-url" type="url" spellcheck="false" value="https://api.openai.com/v1" maxlength="500" /></label>
+          <label>模型名<input id="model-name" type="text" spellcheck="false" maxlength="160" placeholder="填服务商给的模型 ID" /></label>
+          <label>API Key<input id="model-key" type="password" autocomplete="off" maxlength="500" spellcheck="false" /></label>
+        </fieldset>
+        <p id="model-status" class="form-message" role="status"></p>
+        <div class="dialog-actions" id="model-actions">
+          <button type="submit" class="button primary" id="model-prepare">继续</button>
+          <button type="button" class="button quiet" id="model-test">测试连接</button>
+          <button type="button" class="button quiet" id="model-stop" hidden>停止请求</button>
+        </div>
+        <section id="model-confirm" class="model-confirm" hidden>
+          <p id="model-destination"></p>
+          <div class="dialog-actions">
+            <button type="button" class="button primary" id="model-run">确认并分析</button>
+            <button type="button" class="button quiet" id="model-back">返回设置</button>
+          </div>
+        </section>
+      </form>
+    </dialog>
     <dialog id="import-dialog" aria-labelledby="import-title">
       <form id="import-form" class="dialog-body">
         <button
@@ -315,6 +345,7 @@
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
         <h2 id="import-title">导入对话</h2>
+        <div id="import-inputs">
         <div class="period-control import-tabs" aria-label="导入方式">
           <button type="button" data-import-mode="file" aria-pressed="true">
             选择文件</button
@@ -343,6 +374,21 @@
         <label class="paste-date" id="paste-date-zone" hidden
           >对话日期 <input type="date" id="paste-date"
         /></label>
+        </div>
+        <section id="import-picker" class="import-picker" aria-label="选择对话" hidden>
+          <label class="visually-hidden" for="import-search">搜索对话标题</label>
+          <input id="import-search" type="search" placeholder="搜索对话标题" autocomplete="off" />
+          <div class="import-picker-bar">
+            <label><input type="checkbox" id="import-select-all" /> <span id="import-select-label">全选</span></label>
+            <output id="import-selection" aria-live="polite"></output>
+          </div>
+          <div id="import-rows" class="import-rows"></div>
+          <div id="import-pages" class="dialog-actions" hidden>
+            <button type="button" class="button quiet" id="import-prev">上一页</button>
+            <span id="import-page"></span>
+            <button type="button" class="button quiet" id="import-next">下一页</button>
+          </div>
+        </section>
         <label class="retention"
           ><input type="checkbox" id="retain-text" checked /><span
             >保留对话原文<small>关闭后无法在站内重读原文。</small></span
@@ -351,8 +397,10 @@
         <p class="form-message" id="import-message" role="status"></p>
         <div class="dialog-actions import-actions">
           <button type="submit" class="button primary" id="import-submit">
-            导入
+            选择要导入的对话
           </button>
+          <button type="button" class="button quiet" id="import-back" hidden>重新选文件</button>
+          <a class="inline-link import-help" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">打开 ChatGPT</a>
           <a class="inline-link import-help" href="walkthrough.html">看导入演示</a>
           <a
             class="inline-link import-help"
@@ -374,7 +422,7 @@
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
         <h2 id="privacy-title">本地档案</h2>
-        <p>对话只存在此浏览器。换设备前请先备份。</p>
+        <p>档案保存在此浏览器。使用 AI 整理时，按你确认的范围发送对话片段。</p>
         <div id="privacy-summary" class="privacy-summary"></div>
         <div class="dialog-actions">
           <button type="button" class="button primary" id="archive-open">
@@ -476,7 +524,7 @@
           </li>
           <li>在扩展管理页开启开发者模式，选择「加载已解压的扩展程序」。</li>
           <li>
-            刷新 ChatGPT，在扩展里选择「开启当前对话」。保留本页面，并开启接收。
+            刷新 ChatGPT。在扩展里勾选已打开的对话，或开启当前对话的同步。保留本页并开启接收。
           </li>
         </ol>
         <label class="retention"

@@ -25,6 +25,31 @@ test('clippings preserve exact words, survive backup and follow reimported sessi
   assert.deepEqual(renamed, [{ sessionId: 'new-id', text: quote }]);
 });
 
+test('file preview lists conversations and import writes only checked conversations', async () => {
+  let receive, result;
+  globalThis.self = {
+    addEventListener(type, handler) { receive = handler; },
+    postMessage(message) { result = message; },
+  };
+  try {
+    await import('../dist/worker.js?selection');
+    const inputs = [
+      { name: 'first.txt', text: '你：我想复习金融。\nChatGPT：先回顾课本。' },
+      { name: 'second.txt', text: '你：我需要准备面试。\nChatGPT：先找职位说明。' },
+    ];
+    await receive({ data: { inputs, preview: true } });
+    assert.equal(result.candidates.length, 2);
+    assert.ok(result.candidates.every((item) => !item.turns && !item.profile));
+    const selected = result.candidates.find((item) => item.title.includes('面试'));
+    assert.ok(selected);
+    await receive({ data: { inputs, existing: [], retain: true, selectedIds: [selected.id] } });
+    assert.deepEqual(result.sessions.map((item) => item.id), [selected.id]);
+    assert.equal(result.imported, 1);
+  } finally {
+    delete globalThis.self;
+  }
+});
+
 test('old-question picks use literal user questions and prefer older conversations', () => {
   const question = '我当时为什么一直在问这个问题？';
   const recent = {

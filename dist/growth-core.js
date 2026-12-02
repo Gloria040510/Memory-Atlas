@@ -5,7 +5,11 @@ export function periodRange(archive, period, now = new Date()) {
   const dated = archive.sessions.filter(s => s.date).sort((a,b)=>a.date.localeCompare(b.date));
   if (period === 'all') return {sessions:archive.sessions,start:dated.length?new Date(dated[0].date):null,end:dated.length?new Date(dated.at(-1).date):null};
   let start, end;
-  if (/^\d{4}-\d{2}$/.test(period)) {
+  if (/^\d{4}$/.test(period)) {
+    const year = Number(period);
+    start = new Date(year, 0, 1);
+    end = new Date(year + 1, 0, 1, 0, 0, 0, -1);
+  } else if (/^\d{4}-\d{2}$/.test(period)) {
     const [y,m]=period.split('-').map(Number);
     start=new Date(y,m-1,1); end=new Date(y,m,0,23,59,59,999);
   } else {

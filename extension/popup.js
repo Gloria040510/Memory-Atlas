@@ -11,3 +11,50 @@ async function update(){
 document.querySelector('#toggle').onclick=async()=>{const r=await chrome.runtime.sendMessage({type:'TOGGLE',id,enabled:!active});if(r.ok)await update();else document.querySelector('#status').textContent=r.error};
 document.querySelector('#flush').onclick=async()=>{const r=await chrome.runtime.sendMessage({type:'FLUSH'});await update();if(!r.ok)document.querySelector('#status').textContent=r.error};
 update().catch(e=>document.querySelector('#status').textContent=e.message);
+
+const openChats = document.querySelector('#open-chats');
+const importOpen = document.querySelector('#import-open');
+const batchStatus = document.querySelector('#batch-status');
+const checkedTabs = () => [...openChats.querySelectorAll('input:checked')].map((input) => Number(input.value));
+
+async function listOpenChats() {
+  const tabs = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
+  const chats = tabs.filter((tab) => tab.url && /\/c\/[a-zA-Z0-9-]+(?:[/?#]|$)/.test(tab.url));
+  openChats.replaceChildren();
+  for (const tab of chats) {
+    const row = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = tab.id;
+    row.append(check, document.createTextNode(tab.title || 'ChatGPT 对话'));
+    openChats.append(row);
+  }
+  if (!chats.length) openChats.textContent = '先在 ChatGPT 打开要导入的对话。';
+  importOpen.disabled = true;
+}
+
+openChats.addEventListener('change', () => {
+  const count = checkedTabs().length;
+  importOpen.disabled = !count || count > 20;
+  batchStatus.textContent = count > 20 ? '每次最多选 20 段。' : '';
+});
+importOpen.addEventListener('click', async () => {
+  const tabs = checkedTabs();
+  if (!tabs.length || tabs.length > 20) return;
+  importOpen.disabled = true;
+  batchStatus.textContent = '正在读取已加载的对话…';
+  try {
+    const result = await chrome.runtime.sendMessage({ type: 'IMPORT_OPEN', tabs });
+    batchStatus.textContent = result.ok
+      ? (result.queued ? '已排队 ' : '已导入 ') + result.count + ' 段。' +
+        (result.errors?.length ? '\n' + result.errors.join('\n') : '')
+      : result.error;
+    if (result.ok) await listOpenChats();
+    await update();
+  } catch {
+    batchStatus.textContent = '对话读取失败。刷新 ChatGPT 后可再试一次。';
+  } finally {
+    importOpen.disabled = !checkedTabs().length;
+  }
+});
+listOpenChats().catch(() => { batchStatus.textContent = '无法列出已打开的对话。'; });

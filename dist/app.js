@@ -1,5 +1,8 @@
 import { mountGrowth } from './growth.js';
 import { mountReading } from './reading.js';
+import { mountModelAnalysis } from './model-ui.js';
+import { analysisSignature, archiveWithAnalysis, savedAnalysis } from './model-analysis.js';
+import { mountImportPicker } from './import-picker.js';
 import { periodRange, searchable, monthsFor, remapClips } from './growth-core.js';
 import { readZip } from './zip.js';
 import { assemble, typeLabels } from './analysis.js';
@@ -9,7 +12,7 @@ import { readArchive, writeArchive } from './store.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const demo = sampleArchive();
+let demo = sampleArchive();
 const state = {
   dataset: 'sample',
   archive: null,
@@ -37,6 +40,8 @@ let files = [];
 let mode = 'file';
 let toastTimer;
 let importBusy = false;
+let importSelection;
+let importTicket = 0;
 let lastGraph;
 let growth;
 let reading;
@@ -80,7 +85,8 @@ function getGraph(archive, period) {
   const collection = cache.get(archive);
   if (!collection.has(period)) {
     const range = periodRange(archive, period);
-    const graph = assemble(range.sessions, archive.groups);
+    const ai = savedAnalysis(archive, period, range.sessions);
+    const graph = assemble(range.sessions, ai?.groups ?? archive.groups);
     const edits = archive.edits ?? {};
     for (const node of graph.nodes) {
       const edit = edits[node.id];
@@ -97,6 +103,7 @@ function getGraph(archive, period) {
     collection.set(period, {
       ...range,
       ...graph,
+      ai,
       byId: new Map(graph.nodes.map((node) => [node.id, node])),
       sessionsById: new Map(
         range.sessions.map((session) => [session.id, session]),
@@ -556,6 +563,20 @@ function renderReview() {
     if (items.length) grid.append(reviewCard(title, items, format));
   }
   $('#review-content').replaceChildren(summary);
+  if (data.ai) {
+    const review = element('article', null, 'model-review');
+    review.append(element('h3', 'AI 回顾'));
+    for (const part of data.ai.review) {
+      review.append(element('p', part.text));
+      const links = element('div', null, 'model-sources');
+      for (const id of part.refs) {
+        const session = data.sessionsById.get(id);
+        if (session) links.append(button(session.title, () => source(session), 'text-button'));
+      }
+      review.append(links);
+    }
+    $('#review-content').append(review);
+  }
   if (grid.childElementCount) $('#review-content').append(grid);
   growth?.render();
 }
@@ -599,7 +620,7 @@ function setFiles(next) {
     : '选择文件，或拖到这里';
 }
 
-function runImport(inputs, existing, retain) {
+function runImport(inputs, existing, retain, options) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./worker.js', import.meta.url), {
       type: 'module',
@@ -613,17 +634,13 @@ function runImport(inputs, existing, retain) {
       worker.terminate();
       reject(new Error('分析进程退出。可以分批导入较大的导出文件。'));
     };
-    worker.postMessage({ inputs, existing, retain });
+    worker.postMessage({ inputs, existing, retain, ...options });
   });
 }
 
-async function importData(event) {
-  event.preventDefault();
-  if (importBusy) return;
-  const form = event.currentTarget;
-  const message = $('#import-message');
+function importInputs() {
   const input = $('#paste-input').value.trim();
-  let inputs =
+  return (
     mode === 'file'
       ? files
       : input
@@ -635,34 +652,69 @@ async function importData(event) {
                   : '') + input,
             },
           ]
-        : [];
+        : []
+  );
+}
+
+async function expandImports(inputs) {
+  const expanded = [];
+  for (const file of inputs) {
+    if (/\.zip$/i.test(file.name ?? '')) expanded.push(...await readZip(file));
+    else {
+      if (file.size > 80 * 1024 * 1024) throw new Error('文件超过 80 MB，请分批导入。');
+      expanded.push(file);
+    }
+  }
+  return expanded;
+}
+
+const importPicker = mountImportPicker();
+const importDialog = $('#import-dialog');
+function resetImportSelection() {
+  importSelection = undefined;
+  importPicker.forget();
+  $('#import-message').textContent = '';
+}
+
+async function importData(event) {
+  event.preventDefault();
+  if (importBusy) return;
+  const form = event.currentTarget;
+  const message = $('#import-message');
+  const submit = $('#import-submit');
+  const selecting = !importSelection;
+  const inputs = selecting ? importInputs() : importSelection;
+  const selection = selecting ? [] : importPicker.selectedIds();
   if (!inputs.length) {
     message.textContent =
       mode === 'file' ? '请选择要导入的文件。' : '请粘贴对话文本。';
     return;
   }
+  if (!selecting && !selection.length) return;
+  const retain = $('#retain-text').checked;
+  const ticket = importTicket;
   importBusy = true;
-  const submit = $('#import-submit');
   submit.disabled = true;
-  submit.textContent = '正在整理…';
-  message.textContent = '正在本地提取主题、知识点和问题线索。';
+  $('#import-back').disabled = true;
+  submit.textContent = selecting ? '正在读取…' : '正在导入…';
+  message.textContent = '';
   try {
-    const expanded = [];
-    for (const f of inputs) {
-      if (/\.zip$/i.test(f.name ?? '')) expanded.push(...(await readZip(f)));
-      else {
-        if (f.size > 80 * 1024 * 1024)
-          throw new Error('文件超过 80 MB，请分批导入。');
-        expanded.push(f);
-      }
+    if (selecting) {
+      const expanded = await expandImports(inputs);
+      const { candidates, failures } = await runImport(expanded, [], false, { preview: true });
+      if (ticket !== importTicket) return;
+      importSelection = expanded;
+      importPicker.show(candidates);
+      if (failures.length) message.textContent = '读取失败：\n' + failures.join('\n');
+      return;
     }
-    inputs = expanded;
     const previous = await readArchive();
     const { groups, metrics, sessions, imported, failures, replaced } =
       await runImport(
         inputs,
         previous?.sessions ?? [],
-        $('#retain-text').checked,
+        retain,
+        { selectedIds: selection },
       );
     const edits = { ...previous?.edits };
     for (const [oldId, newId] of Object.entries(replaced)) {
@@ -684,29 +736,35 @@ async function importData(event) {
     );
     setDataset('personal');
     location.hash = 'atlas';
-    if (failures.length)
-      message.textContent =
-        '已整理 ' +
-        imported +
-        ' 段对话。以下文件未能读取。\n' +
-        failures.join('\n');
-    else {
-      $('#import-dialog').close();
+    if (failures.length) {
+      if (ticket === importTicket) {
+        resetImportSelection();
+        message.textContent = '已导入 ' + imported + ' 段。读取失败：\n' + failures.join('\n');
+      }
+    } else if (ticket === importTicket) {
+      importDialog.close();
       form.reset();
       setFiles([]);
-      message.textContent = '';
-      toast('已在本地整理 ' + imported + ' 段对话');
     }
+    toast('已导入 ' + imported + ' 段对话');
   } catch (error) {
-    message.textContent = error.message;
+    if (ticket === importTicket) message.textContent = error.message;
   } finally {
     importBusy = false;
-    submit.disabled = false;
-    submit.textContent = '导入';
+    $('#import-back').disabled = false;
+    submit.disabled = Boolean(importSelection && !importPicker.selectedIds().length);
+    submit.textContent = importSelection ? '导入选中对话' : '选择要导入的对话';
   }
 }
 
 $('#import-form').addEventListener('submit', importData);
+$('#import-back').addEventListener('click', resetImportSelection);
+importDialog.addEventListener('close', () => {
+  importTicket++;
+  resetImportSelection();
+  $('#file-input').value = '';
+  setFiles([]);
+});
 $$('[data-dialog]').forEach((item) =>
   item.addEventListener('click', () => openDialog(item.dataset.dialog)),
 );
@@ -866,6 +924,31 @@ const archiveActions = {
 };
 growth = mountGrowth(archiveActions);
 reading = mountReading(archiveActions);
+mountModelAnalysis({
+  scope: () => state.period,
+  select: (scope) => ({
+    dataset: state.dataset,
+    scope,
+    sessions: periodRange(active() ?? demo, scope).sessions,
+  }),
+  save: async (dataset, result) => {
+    const archive = dataset === 'personal' ? state.archive : demo;
+    if (!archive || analysisSignature(periodRange(archive, result.scope).sessions) !== result.signature)
+      throw new Error('档案已更新，请按新的范围重新分析。');
+    const next = archiveWithAnalysis(archive, result);
+    if (dataset === 'personal') state.archive = await writeArchive(next, archive.revision);
+    else demo = next;
+    if (state.dataset === dataset) {
+      state.period = state.review = result.scope;
+      state.topic = state.selected = null;
+      state.search = '';
+      state.view = 'map';
+      render(true);
+      location.hash = 'atlas';
+    }
+  },
+  toast,
+});
 $('#paste-date').value = new Date(
   Date.now() - new Date().getTimezoneOffset() * 60000,
 )

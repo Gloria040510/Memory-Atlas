@@ -4,7 +4,7 @@ import { cluster, profileSession } from './analysis.js';
 
 self.addEventListener(
   'message',
-  async ({ data: { inputs, existing, retain } }) => {
+  async ({ data: { inputs, existing = [], retain, preview = false, selectedIds } }) => {
     try {
       const sessions = new Map(
         existing.map((session) => [session.id, session]),
@@ -15,6 +15,8 @@ self.addEventListener(
       const failures = [];
       const imported = new Set();
       const replaced = {};
+      const previewRows = new Map();
+      const selected = Array.isArray(selectedIds) ? new Set(selectedIds) : null;
       for (const input of inputs) {
         const name = input.name ?? null;
         try {
@@ -22,6 +24,11 @@ self.addEventListener(
             typeof input.text === 'function' ? await input.text() : input.text;
           const rows = parseInput({ name, text });
           for (let row of rows) {
+            if (preview) {
+              previewRows.set(row.id, { id: row.id, title: row.title, date: row.date });
+              continue;
+            }
+            if (selected && !selected.has(row.id)) continue;
             if(row.source==='live') row=mergeLive(sessions.get(row.id),row);
             const duplicate = fingerprints.get(row.fingerprint);
             const sameId = sessions.get(row.id);
@@ -55,6 +62,15 @@ self.addEventListener(
         } catch (error) {
           failures.push((name ? name + ' · ' : '') + error.message);
         }
+      }
+      if (preview) {
+        if (!previewRows.size)
+          throw new Error(failures.join('\n') || '没有找到可导入的对话。');
+        const candidates = [...previewRows.values()].sort(
+          (a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title),
+        );
+        self.postMessage({ candidates, failures });
+        return;
       }
       if (!imported.size)
         throw new Error(failures.join('\n') || '没有找到可导入的对话。');

@@ -1,6 +1,23 @@
 const SITE='https://memory-atlas-journal.sweet-pony-8082.chatgpt.site';
 let chain=Promise.resolve();
 function serial(fn){const result=chain.then(fn);chain=result.catch(()=>{});return result}
+function chatId(url) {
+  return url?.startsWith('https://chatgpt.com/') ? url.match(/\/c\/([a-zA-Z0-9-]+)(?:[/?#]|$)/)?.[1] : null;
+}
+function verifyConversation(conversation, id) {
+  const messages = conversation?.messages;
+  if (!id || conversation?.id !== id || !Array.isArray(messages) || !messages.length ||
+    messages.some((message) => !['user', 'assistant'].includes(message?.role) || typeof message.text !== 'string') ||
+    JSON.stringify(conversation).length > 2e6) throw new Error('对话内容不完整或超过 2 MB，请使用文件导入');
+}
+function queueConversation(pending, conversation) {
+  const id = conversation.id;
+  if (!Object.hasOwn(pending, id) && Object.keys(pending).length >= 20)
+    throw new Error('已有 20 段待传对话，请先同步');
+  const next = { ...pending, [id]: conversation };
+  if (JSON.stringify(next).length > 4e6) throw new Error('待传内容超过 4 MB，请先同步');
+  return next;
+}
 async function flush(){
   const tabs=await chrome.tabs.query({url:SITE+'/*'});if(!tabs.length)return {ok:false,error:'已暂存；请打开 Memory Atlas 并允许接收'};
   const state=await chrome.storage.local.get(['pending','synced']),pending=state.pending??{},synced=state.synced??{};
@@ -23,12 +40,39 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
       await chrome.storage.local.set({enabled,pending});return {ok:true};
     }
     if(message.type==='FLUSH'&&(isPopup||sender.url?.startsWith(SITE+'/')))return await flush();
+    if (message.type === 'IMPORT_OPEN' && isPopup) {
+      if (!Array.isArray(message.tabs) || !message.tabs.length || message.tabs.length > 20 ||
+        message.tabs.some((id) => !Number.isInteger(id))) throw new Error('每次请选择 1–20 个对话标签页');
+      const opened = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
+      const byTab = new Map(opened.map((tab) => [tab.id, tab]));
+      const state = await chrome.storage.local.get('pending');
+      let pending = state.pending ?? {};
+      let count = 0;
+      const errors = [];
+      for (const tabId of new Set(message.tabs)) {
+        const tab = byTab.get(tabId);
+        const id = chatId(tab?.url);
+        try {
+          if (!id) throw new Error('对话标签页已关闭或切换。');
+          const result = await chrome.tabs.sendMessage(tabId, { type: 'SNAPSHOT_OPEN', id });
+          if (result?.error) throw new Error(result.error);
+          verifyConversation(result?.conversation, id);
+          pending = queueConversation(pending, result.conversation);
+          count++;
+        } catch (error) {
+          errors.push((tab?.title || '标签页') + ' · ' + error.message);
+        }
+      }
+      if (!count) return { ok: false, error: errors.join('\n') };
+      await chrome.storage.local.set({ pending });
+      const result = await flush();
+      return { ok: true, count, queued: !result.ok, errors };
+    }
     if(message.type==='CAPTURE'&&sender.tab&&sender.url?.startsWith('https://chatgpt.com/')){
-      const c=message.conversation,id=sender.url.match(/\/c\/([a-zA-Z0-9-]+)/)?.[1];
-      if(!id||c?.id!==id||!Array.isArray(c.messages)||!c.messages.length||c.messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.text!=='string')||JSON.stringify(c).length>2e6)throw new Error('对话内容不完整或超过 2 MB，请使用文件导入');
+      const c=message.conversation,id=chatId(sender.url);
+      verifyConversation(c,id);
       const data=await chrome.storage.local.get(['enabled','pending']);if(!data.enabled?.[id])throw new Error('未开启这段对话的采集');
-      const pending=data.pending??{};if(!pending[id]&&Object.keys(pending).length>=20)throw new Error('已有 20 段待传对话，请先打开图谱同步');
-      pending[id]=c;if(JSON.stringify(pending).length>4e6)throw new Error('待传内容超过 4 MB，请先打开图谱同步');
+      const pending=queueConversation(data.pending??{},c);
       await chrome.storage.local.set({pending});const result=await flush();return {ok:true,queued:!result.ok,status:result.error};
     }
     return {ok:false,error:'不支持的操作'};

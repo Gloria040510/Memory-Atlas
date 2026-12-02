@@ -35,18 +35,31 @@ python -m http.server 8010 --bind 127.0.0.1 --directory dist
 ~~~
 
 1. 在 ChatGPT 设置的「数据控制」里导出数据，或复制一段对话。
-2. 打开 Memory Atlas，点「导入对话」。支持导出的 ZIP、JSON、HTML、TXT、Markdown 和粘贴文本。
+2. 打开 Memory Atlas，点「导入对话」。拖入导出的 ZIP、JSON、HTML、TXT、Markdown，或粘贴文本。按标题搜索、勾选，再导入选中的对话。
 3. 在主题或节点详情查看来源。想根据时间追踪，就切到时间轴。
 4. 打开「回顾」写复盘，或把知识点加入「复习」。
 5. 需要迁移时，在「档案 → 管理对话与备份」下载备份。备份包括对话、摘句、笔记、复习记录和回收站。
 
 导入支持分片导出。ZIP 上限为 512 MB，会跳过附件，读取的对话文字合计上限为 80 MB。单个普通文本文件上限为 80 MB。
 
-如需实时同步，可以按扩展说明安装 Chrome / Edge 扩展。采集按对话开启，只读取当前页面已加载的文字。自行部署时，在扩展里替换目标站点域名。 [扩展安装和采集边界](extension/README.md)
+也可以用 Chrome / Edge 扩展勾选已打开的 ChatGPT 对话，或按单段对话开启持续同步。扩展只读取标签页里已加载的文字。自行部署时，在扩展里替换目标站点域名。 [扩展安装和采集边界](extension/README.md)
+
+## 用自己的模型整理
+
+在星图上方点「AI 整理」，选择范围并填写 Base URL、模型 ID 和 API Key。支持 OpenAI 兼容接口、完整的 Responses 地址、Claude Messages 和 Gemini 原生接口。识别基于服务地址或完整接口路径。可先用「测试连接」验证服务。
+
+| 服务 | Base URL 示例 |
+| --- | --- |
+| OpenAI 兼容 | `https://api.openai.com/v1` 或服务商提供的兼容地址 |
+| Responses | `https://api.openai.com/v1/responses` |
+| Claude Messages | `https://api.anthropic.com` 或完整 `…/v1/messages` |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta` |
+
+确认后，浏览器会分批发送所选对话的标题、日期和短片段。仅保存索引的对话会发送关键词和问题索引。模型重分主题并写带有原文入口的回顾。日期可选到整年，每次最多 240 段。分析结果随档案保存，Key 只存在当前页面。接口需支持浏览器跨域请求。
 
 ## 数据留在哪里
 
-导入、分析和保存都在当前浏览器里完成。Worker 用双语 TF-IDF、术语归一和增量余弦聚类整理对话，以球面 K-means 作对照。档案由 IndexedDB 保存，页面通过版本检查处理多标签页写入。运行无需 API Key。
+导入、默认分析和保存都在浏览器里完成。Worker 用双语 TF-IDF、术语归一和增量余弦聚类整理对话，以球面 K-means 作对照。档案由 IndexedDB 保存，页面通过版本检查处理多标签页写入。只有主动确认 AI 整理时，才向你选择的模型服务发送对话片段。
 
 关闭「保留原文」会留下标题、关键词和用于导航的短句。备份是明文 JSON，可以跨设备恢复，也值得保管好。仓库和短片使用项目内置的示例数据。
 
