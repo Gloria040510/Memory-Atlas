@@ -80,28 +80,7 @@ export function mountGrowth(api) {
     notes.value = api.isPersonal()
       ? (personal?.reflections?.[api.reviewPeriod()] ?? '')
       : '';
-    $('#save-reflection').disabled = !api.isPersonal();
-    notes.hidden = !api.isPersonal();
-    $('#save-reflection').hidden = !api.isPersonal();
-    $('#reflection-hint').hidden = api.isPersonal();
-    renderEvidence();
-  }
-  function renderEvidence() {
-    const box = $('#learning-evidence');
-    box.replaceChildren();
-    const sessions = api.reviewGraph().sessions;
-    for (const s of [...sessions].reverse().slice(0, 6)) {
-      const quotes = extractTakeaways(s);
-      if (!quotes.length) continue;
-      const item = el('article', null, 'evidence-card');
-      item.append(
-        btn(s.title, () => api.source(s), 'text-button'),
-        el('p', quotes[0]),
-      );
-      box.append(item);
-    }
-    if (!box.childNodes.length)
-      box.append(el('p', '保留原文的对话会在这里生成学习摘录。', 'muted'));
+    $('#reflection').hidden = !api.isPersonal();
   }
   function renderArchive() {
     const a = api.personal();
@@ -335,7 +314,7 @@ export function mountGrowth(api) {
       backup(api.personal()),
       'memory-atlas-backup-' + new Date().toISOString().slice(0, 10) + '.json',
     );
-    api.toast('备份已下载，包含原文、笔记和复习进度。');
+    api.toast('备份已下载');
   });
   let pendingRestore = null;
   $('#backup-file').onchange = safe(async (e) => {
@@ -381,25 +360,11 @@ export function mountGrowth(api) {
     api.toast('复盘已保存');
   });
   $('#export-review').onclick = () => {
-    const a = api.active(),
-      graph = api.reviewGraph();
     const copy = [
-      '# Memory Atlas · ' + $('#review-title').textContent,
+      '# 回声档案 · 对话回顾',
       '',
-      ...$('#review-content').innerText.split('\n'),
-      '',
-      '## 学习摘录（来自原文，未做事实核验）',
+      $('#review-content').innerText,
     ];
-    for (const s of graph.sessions) {
-      const lines = extractTakeaways(s);
-      if (lines.length)
-        copy.push(
-          '',
-          '### ' + s.title,
-          ...lines.map((x) => '> ' + x),
-          '来源：' + s.id,
-        );
-    }
     const reflection = api.isPersonal()
       ? api.personal()?.reflections?.[api.reviewPeriod()]
       : null;

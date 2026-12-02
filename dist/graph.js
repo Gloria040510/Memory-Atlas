@@ -246,7 +246,6 @@ export class AtlasGraph {
     this.y = 0;
     this.nodeElements = new Map();
     this.edgeElements = [];
-    this.run = 0;
     element.addEventListener(
       'wheel',
       (event) => {
@@ -308,7 +307,6 @@ export class AtlasGraph {
   }
 
   render(nodes, edges, themes, selected, reset) {
-    this.cancelGrowth();
     this.tooltip.hidden = true;
     this.nodeElements.clear();
     this.edgeElements = [];
@@ -551,63 +549,5 @@ export class AtlasGraph {
       );
       item.classList.toggle('node-selected', key === this.selected);
     }
-  }
-
-  cancelGrowth() {
-    this.run++;
-    for (const { item } of this.nodeElements.values())
-      item.classList.remove('growing');
-    for (const { shape } of this.edgeElements)
-      shape.classList.remove('growing');
-    if (this.onGrowthEnd) this.onGrowthEnd();
-    this.onGrowthEnd = null;
-  }
-
-  grow(onEnd, onDate) {
-    this.cancelGrowth();
-    const run = this.run;
-    this.onGrowthEnd = onEnd;
-    const dates = [
-      ...new Set(
-        [...this.nodeElements.values()].map(({ node }) => node.date ?? ''),
-      ),
-    ].sort();
-    if (
-      matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      dates.length < 2
-    ) {
-      this.cancelGrowth();
-      return;
-    }
-    for (const { item } of this.nodeElements.values())
-      item.classList.add('growing');
-    for (const { shape } of this.edgeElements) shape.classList.add('growing');
-    let cursorBefore = -1;
-    const progress = (now) => {
-      if (run !== this.run) return;
-      start ??= now;
-      const cursor = Math.floor(
-        (dates.length - 1) * Math.min(1, (now - start) / 3450),
-      );
-      if (cursor === cursorBefore) {
-        requestAnimationFrame(progress);
-        return;
-      }
-      cursorBefore = cursor;
-      const date = dates[cursor];
-      onDate?.(date);
-      for (const { item, node } of this.nodeElements.values())
-        item.classList.toggle('growing', (node.date ?? '') > date);
-      for (const { shape, from, to } of this.edgeElements)
-        shape.classList.toggle(
-          'growing',
-          this.nodeElements.get(from).item.classList.contains('growing') ||
-            this.nodeElements.get(to).item.classList.contains('growing'),
-        );
-      if (cursor < dates.length - 1) requestAnimationFrame(progress);
-      else this.cancelGrowth();
-    };
-    let start;
-    requestAnimationFrame(progress);
   }
 }

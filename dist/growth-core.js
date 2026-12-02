@@ -20,6 +20,49 @@ export function searchable(session, query) {
   const corpus=[session.title,...(session.turns??[]).map(t=>t.text),...(session.profile?.keywords??[]).map(k=>k[0])].join(' ').normalize('NFKC').toLocaleLowerCase();
   return query.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).every(w=>corpus.includes(w));
 }
+const clipLimit = 500;
+const clipTextLimit = 5000;
+
+export function addClip(clips, sessionId, text) {
+  const quote = text.trim();
+  if (!quote) return clips;
+  if (quote.length > clipTextLimit) throw new Error('这段太长，请选中要保存的几句。');
+  if (clips.some((clip) => clip.sessionId === sessionId && clip.text === quote)) return clips;
+  if (clips.length >= clipLimit) throw new Error('摘句已满，请先移除几条。');
+  return [{ sessionId, text: quote }, ...clips];
+}
+
+export function remapClips(clips = [], replacements = {}) {
+  const seen = new Set();
+  return clips.flatMap((clip) => {
+    const sessionId = Object.hasOwn(replacements, clip.sessionId)
+      ? replacements[clip.sessionId]
+      : clip.sessionId;
+    const key = JSON.stringify([sessionId, clip.text]);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ ...clip, sessionId }];
+  });
+}
+
+export function questionsFromHistory(sessions, now = Date.now()) {
+  const older = [], recent = [];
+  const cutoff = now - 7 * 24 * 60 * 60 * 1000;
+  for (const session of sessions) {
+    const bucket = Date.parse(session.date) <= cutoff ? older : recent;
+    const seen = new Set();
+    for (const turn of session.turns ?? []) {
+      if (turn.role !== 'user') continue;
+      for (const match of turn.text.matchAll(/[^。！？!?\n]+[？?]/gu)) {
+        const text = match[0].trim();
+        if (text.length < 8 || text.length > 500 || seen.has(text)) continue;
+        seen.add(text);
+        bucket.push({ session, text });
+      }
+    }
+  }
+  return older.length ? older : recent;
+}
 export function extractTakeaways(session, limit=2) {
   const terms=session.profile?.keywords?.slice(0,18)??[];
   const sentences=(session.turns??[]).filter(t=>t.role==='assistant').flatMap((t,ti)=>t.text.split(/(?<=[。！？.!?])\s*|\n+/).map((text,i)=>({text:text.trim(),order:ti*10000+i}))).filter(s=>s.text.length>=18&&s.text.length<500);
@@ -64,6 +107,10 @@ export function validateBackup(text) {
   for(const n of Object.values(a.notes??{}))if(typeof n!=='string')throw new Error('备份笔记格式不正确。');
   for(const n of Object.values(a.reflections??{}))if(typeof n!=='string')throw new Error('备份复盘格式不正确。');
   for(const n of Object.values(a.cards??{}))if(!n||typeof n.label!=='string'||!Array.isArray(n.refs)||n.refs.some(x=>typeof x!=='string')||!Number.isFinite(Date.parse(n.due)))throw new Error('备份复习卡格式不正确。');
+  if (a.clips !== undefined && (!Array.isArray(a.clips) || a.clips.length > clipLimit ||
+    a.clips.some((clip) => !clip || typeof clip.sessionId !== 'string' || !clip.sessionId ||
+      typeof clip.text !== 'string' || !clip.text.trim() || clip.text.length > clipTextLimit)))
+    throw new Error('备份摘句格式不正确。');
   return rebuild({...a,revision:undefined},a.sessions);
 }
 export function mergeLive(existing,row) {

@@ -4,11 +4,47 @@ import {sampleArchive} from '../dist/demo.js';
 import {fromJSON} from '../dist/importers.js';
 import {profileSession} from '../dist/analysis.js';
 import {periodRange,backup,validateBackup,trashSession,restoreSession,scheduleReview,searchable,editSession,mergeLive,extractTakeaways} from '../dist/growth-core.js';
+import { addClip, remapClips, questionsFromHistory } from '../dist/growth-core.js';
 import {readZip} from '../dist/zip.js';
 import {deflateRawSync} from 'node:zlib';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const sample=sampleArchive();
+
+test('clippings preserve exact words, survive backup and follow reimported session IDs', () => {
+  const quote = '保留原话，\n再看一遍。';
+  const clips = addClip([], sample.sessions[0].id, ' ' + quote + ' ');
+  assert.equal(clips[0].text, quote);
+  assert.equal(addClip(clips, clips[0].sessionId, quote), clips);
+  assert.deepEqual(validateBackup(backup({ ...sample, clips })).clips, clips);
+  assert.equal(validateBackup(backup(sample)).clips, undefined);
+  assert.throws(() => validateBackup(backup({ ...sample, clips: [{ text: quote }] })));
+  const renamed = remapClips([...clips, { sessionId: 'new-id', text: quote }], {
+    [clips[0].sessionId]: 'new-id',
+  });
+  assert.deepEqual(renamed, [{ sessionId: 'new-id', text: quote }]);
+});
+
+test('old-question picks use literal user questions and prefer older conversations', () => {
+  const question = '我当时为什么一直在问这个问题？';
+  const recent = {
+    id: 'new',
+    date: '2026-12-01T00:00:00Z',
+    turns: [{ role: 'user', text: question }],
+  };
+  const older = {
+    id: 'old',
+    date: '2026-10-20T00:00:00Z',
+    turns: [
+      { role: 'assistant', text: '你最近有什么发现或收获呢？' },
+      { role: 'user', text: '前面聊过。' + question + '\n' + question },
+    ],
+  };
+  const now = Date.parse('2026-12-02T00:00:00Z');
+  assert.deepEqual(questionsFromHistory([recent, older], now), [{ session: older, text: question }]);
+  assert.deepEqual(questionsFromHistory([recent], now), [{ session: recent, text: question }]);
+  assert.deepEqual(questionsFromHistory([{ ...older, turns: [] }], now), []);
+});
 test('calendar month and rolling ranges exclude future and old sessions',()=>{
  const a={sessions:[{date:'2026-10-31T12:00:00Z'},{date:'2026-11-12T12:00:00Z'},{date:'2026-11-26T12:00:00Z'},{date:'2026-12-01T12:00:00Z'},{date:null}]};
  assert.equal(periodRange(a,'2026-11').sessions.length,2);
