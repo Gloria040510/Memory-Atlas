@@ -50,7 +50,7 @@ export function mountReading(api) {
     }
   }
 
-  function entry(text, session, dialog) {
+  function entry(text, session, dialog, sourceLabel) {
     const card = element('article', null, 'reading-entry');
     const actions = element('div', null, 'row-actions');
     card.append(
@@ -58,7 +58,7 @@ export function mountReading(api) {
       element('p', [session.title, session.date && date.format(new Date(session.date))].filter(Boolean).join(' · '), 'reading-source'),
       actions,
     );
-    actions.append(action('回到对话', () => {
+    actions.append(action(sourceLabel, () => {
       dialog.close();
       api.source(session, text);
     }));
@@ -70,7 +70,7 @@ export function mountReading(api) {
     const rows = currentClips().filter((clip) => sessions.has(clip.sessionId));
     clipList.replaceChildren();
     for (const clip of rows) {
-      const { card, actions } = entry(clip.text, sessions.get(clip.sessionId), clipsDialog);
+      const { card, actions } = entry(clip.text, sessions.get(clip.sessionId), clipsDialog, '回到原文');
       actions.append(action('移除摘句', async () => {
         if (!await changeClips((clips) => clips.filter((row) => row !== clip))) return;
         renderClips();
@@ -78,7 +78,15 @@ export function mountReading(api) {
       }));
       clipList.append(card);
     }
-    if (!rows.length) clipList.append(element('p', '打开一段对话，点原文旁的「摘句」。', 'empty-copy'));
+    if (!rows.length) {
+      const empty = element('div', null, 'empty-copy');
+      empty.append(
+        element('p', '有些话，当时读到的时候，值得停留片刻。'),
+        element('p', '如果不想让它随着聊天窗口一起关掉，就把它留在这里。'),
+        element('p', '点击对话原文旁的「摘下这句」，收藏想要重读的文字。'),
+      );
+      clipList.append(empty);
+    }
   }
 
   function pickQuestion() {
@@ -95,13 +103,14 @@ export function mountReading(api) {
     const [item] = remaining.splice(index, 1);
     lastQuestion = item;
     questionNext.hidden = candidates.length < 2;
+    document.querySelector('#question-intro').hidden = !item;
     questionPick.replaceChildren(item
-      ? entry(item.text, item.session, questionsDialog).card
-      : element('p', '档案里还没有带问号的提问。', 'empty-copy'));
+      ? entry(item.text, item.session, questionsDialog, '回到当时的对话').card
+      : element('p', '这里还没有可以重读的旧问题。导入含有问号的提问后，就能翻阅曾经的疑问。', 'empty-copy'));
   }
 
   document.querySelector('#open-clips').addEventListener('click', () => {
-    document.querySelector('#clips-title').textContent = api.isPersonal() ? '摘句' : '示例摘句';
+    document.querySelector('#clips-title').textContent = api.isPersonal() ? '值得留下的话' : '示例摘句';
     renderClips();
     clipsDialog.showModal();
   });
@@ -122,7 +131,7 @@ export function mountReading(api) {
           ? selection.toString().trim()
           : '';
       };
-      const button = action('摘句', async (event) => {
+      const button = action('摘下这句', async (event) => {
         const quote = (event.detail && selectedOnPress) || selectedQuote() || text.textContent.trim();
         selectedOnPress = '';
         if (personal && !api.personal()?.sessions.some((row) => row.id === session.id)) {
@@ -130,11 +139,11 @@ export function mountReading(api) {
           return;
         }
         if (currentClips(personal).some((clip) => clip.sessionId === session.id && clip.text === quote)) {
-          api.toast('这句已在摘句里');
+          api.toast('这句话已经留在档案里');
           return;
         }
         if (await changeClips((clips) => addClip(clips, session.id, quote), personal))
-          api.toast(personal && !api.isPersonal() ? '已存入个人摘句' : '已摘下');
+          api.toast(personal && !api.isPersonal() ? '已存入你的摘句' : '已摘下这句话');
       });
       button.addEventListener('pointerdown', () => { selectedOnPress = selectedQuote(); });
       heading.append(button);

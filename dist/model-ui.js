@@ -31,7 +31,7 @@ export function mountModelAnalysis(api) {
     try {
       await action(job.signal);
     } catch (error) {
-      status.textContent = job.signal.aborted ? '请求已停止。' : error.message;
+      status.textContent = job.signal.aborted ? '本次整理已停止。' : error.message;
     } finally {
       controller = null;
       $('#model-inputs').disabled = false;
@@ -59,14 +59,14 @@ export function mountModelAnalysis(api) {
       const target = connection();
       const selection = api.select(scope.value);
       const { sessions } = selection;
-      if (!sessions.length) throw new Error('这个日期范围没有对话。');
+      if (!sessions.length) throw new Error('请先选择需要整理的对话。');
       if (sessions.length > analysisLimit)
-        throw new Error('此范围有 ' + sessions.length + ' 段对话。每次可分析 ' + analysisLimit + ' 段，请缩小日期范围。');
+        throw new Error('本次选中的对话过多，请缩小整理范围。');
       pending = { target, selection, signature: analysisSignature(sessions) };
       $('#model-destination').textContent =
-        '将对所选的 ' + sessions.length + ' 段对话使用 ' + target.model +
-        '。标题、日期和部分原文会发送给 ' + target.origin +
-        '。只保存索引的对话会发送关键词和问题索引。调用由该模型服务计费，Key 在本页暂存并随请求交给该服务。';
+        `本次将使用 ${target.model} 整理选中的 ${sessions.length} 段对话。\n\n` +
+        `对话标题、日期及部分原文将发送至 ${target.origin}。仅保留索引的对话将发送关键词及问题索引。\n\n` +
+        '本次调用费用由对应模型服务商收取。API Key 暂存在本页面，并随请求发送至该服务。';
       status.textContent = '';
       showConfirmation(true);
     } catch (error) {
@@ -79,9 +79,9 @@ export function mountModelAnalysis(api) {
     showConfirmation(false);
   });
   $('#model-test').addEventListener('click', () => {
-    run('正在测试连接…', async (signal) => {
+    run('正在测试模型连接……', async (signal) => {
       await requestModel(connection(), 'Reply with a short acknowledgment.', 'Connection test.', { signal });
-      status.textContent = '连接成功。测试只发送了测试语句。';
+      status.textContent = '连接成功。本次测试仅发送了测试语句。';
     });
   });
 
@@ -90,7 +90,7 @@ export function mountModelAnalysis(api) {
     const { target, selection, signature } = pending;
     pending = null;
     showConfirmation(false);
-    run('正在连接模型…', async (signal) => {
+    run('正在连接模型……', async (signal) => {
       const current = api.select(selection.scope);
       if (current.dataset !== selection.dataset || analysisSignature(current.sessions) !== signature)
         throw new Error('档案已更新，请再确认一次分析范围。');
@@ -100,7 +100,7 @@ export function mountModelAnalysis(api) {
       signal.throwIfAborted();
       await api.save(selection.dataset, result);
       dialog.close();
-      api.toast('星图和回顾已更新');
+      api.toast('星图与回顾已更新，可以重新探索你的思考轨迹了。');
     });
   });
 

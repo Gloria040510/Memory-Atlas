@@ -229,7 +229,7 @@ function source(session, quote) {
   const contents = $('#source-turns');
   contents.replaceChildren();
   if (!session.turns?.length)
-    contents.append(element('p', '此对话没有保存原文。'));
+    contents.append(element('p', '这段对话仅保留了索引，原文未被存入档案。'));
   let referenced;
   for (const turn of session.turns ?? []) {
     const item = element('section', null, 'transcript-turn');
@@ -276,7 +276,7 @@ function renderIndex(data) {
   $('#index-title').textContent = selected ? '节点详情' : '主题';
   $('#index-count').textContent = selected
     ? ''
-    : data.sessions.length + ' 段对话';
+    : '这段时间，你留下了 ' + data.sessions.length + ' 段对话。';
   topics.hidden = Boolean(selected);
   detail.hidden = !selected;
   topics.replaceChildren();
@@ -307,11 +307,11 @@ function renderIndex(data) {
       topics.append(turn);
     }
     if (!data.themes.length)
-      topics.append(element('p', '此日期范围内没有主题。', 'index-empty'));
+      topics.append(element('p', '这段时间的主题尚未形成。', 'index-empty'));
     return;
   }
   detail.append(
-    button('查看全部主题', () => {
+    button('所有主题', () => {
       if (!state.topic) selectNode(null);
       else {
         state.selected = null;
@@ -334,7 +334,7 @@ function renderIndex(data) {
   );
   if (selected.type === 'topic' && !state.topic)
     detail.append(
-      button('仅查看此主题', () => {
+      button('聚焦此主题', () => {
         state.topic = selected.id;
         render(true);
       }),
@@ -373,7 +373,7 @@ function renderIndex(data) {
     .filter(Boolean);
   if (linked.length) {
     const threads = element('div', null, 'related-questions');
-    threads.append(element('h4', '相关追问'));
+    threads.append(element('h4', '后来的追问'));
     for (const node of linked)
       threads.append(
         button(node.label, () => selectNode(node.id), 'text-button'),
@@ -385,7 +385,7 @@ function renderIndex(data) {
     .map((id) => data.sessionsById.get(id))
     .filter(Boolean)
     .reverse();
-  list.append(element('h4', '来源对话'));
+  list.append(element('h4', '溯源对话'));
   for (const session of refs) {
     const row = button(null, () => source(session), 'source-row');
     row.append(
@@ -470,13 +470,13 @@ function render(reset) {
     item.setAttribute('aria-pressed', item.dataset.view === state.view),
   );
   $('#search').value = state.search;
-  $('#search').placeholder = isMap ? '搜主题或关键词' : '搜标题或原文';
+  $('#search').placeholder = isMap ? '寻找一个曾经想过的问题' : '搜索标题或对话原文';
   $('#graph-empty').hidden = Boolean(filter.matches.length);
   $('#graph-empty').textContent = data.sessions.length
     ? isMap
-      ? '没有匹配的节点'
-      : '没有匹配的对话'
-    : '此日期范围内没有对话';
+      ? '没有找到相关的思考痕迹，试试其他关键词。'
+      : '没有找到相关对话，试着换一种表达。'
+    : '这段时间暂未留下对话记录。';
   if (isMap)
     graph.render(
       filter.shown,
@@ -551,27 +551,39 @@ function renderReview() {
     .reverse();
   const summary = element('div', null, 'review-summary');
   summary.append(
-    element('strong', data.sessions.length + ' 段对话'),
+    element('strong', '这段时间，你留下了 ' + data.sessions.length + ' 段对话。'),
     element('span', rangeText(data)),
   );
   const grid = element('div', null, 'review-grid');
   for (const [title, items, format] of [
-    ['常聊主题', frequent, (node) => node.label + ' · ' + node.refs.length],
-    ['反复追问', repeats, (node) => node.label],
-    ['待跟进', open, (node) => node.label],
+    ['最常谈起的事', frequent, (node) => node.label + ' · ' + node.refs.length],
+    ['一再追问的问题', repeats, (node) => node.label],
+    ['尚未想完的事', open, (node) => node.label],
   ]) {
     if (items.length) grid.append(reviewCard(title, items, format));
   }
   $('#review-content').replaceChildren(summary);
+  if (/^\d{4}$/.test(state.review) && data.sessions.length) {
+    $('#review-content').prepend(element(
+      'blockquote',
+      '同样的模型回答过无数人的问题，但只有你留下了这样的提问顺序。',
+      'annual-note',
+    ));
+  }
   if (data.ai) {
     const review = element('article', null, 'model-review');
-    review.append(element('h3', 'AI 回顾'));
+    review.append(element('h3', 'AI 回顾 · 这段时间，你在思考什么？'));
     for (const part of data.ai.review) {
       review.append(element('p', part.text));
       const links = element('div', null, 'model-sources');
       for (const id of part.refs) {
         const session = data.sessionsById.get(id);
-        if (session) links.append(button(session.title, () => source(session), 'text-button'));
+        if (!session) continue;
+        const citation = element('div', null, 'model-source');
+        const link = button('回到这段对话', () => source(session), 'text-button');
+        link.setAttribute('aria-label', '回到这段对话：' + session.title);
+        citation.append(element('span', session.title), link);
+        links.append(citation);
       }
       review.append(links);
     }
@@ -617,7 +629,7 @@ function setFiles(next) {
     ? files.length === 1
       ? files[0].name
       : '已选择 ' + files.length + ' 个文件'
-    : '选择文件，或拖到这里';
+    : '将过去的对话带到这里';
 }
 
 function runImport(inputs, existing, retain, options) {
@@ -696,7 +708,7 @@ async function importData(event) {
   importBusy = true;
   submit.disabled = true;
   $('#import-back').disabled = true;
-  submit.textContent = selecting ? '正在读取…' : '正在导入…';
+  submit.textContent = selecting ? '正在读取对话……' : '正在建立档案……';
   message.textContent = '';
   try {
     if (selecting) {
@@ -705,7 +717,7 @@ async function importData(event) {
       if (ticket !== importTicket) return;
       importSelection = expanded;
       importPicker.show(candidates);
-      if (failures.length) message.textContent = '读取失败：\n' + failures.join('\n');
+      if (failures.length) message.textContent = failures.join('\n\n');
       return;
     }
     const previous = await readArchive();
@@ -736,24 +748,25 @@ async function importData(event) {
     );
     setDataset('personal');
     location.hash = 'atlas';
+    const importedMessage = '已将 ' + imported + ' 段对话存入档案。';
     if (failures.length) {
       if (ticket === importTicket) {
         resetImportSelection();
-        message.textContent = '已导入 ' + imported + ' 段。读取失败：\n' + failures.join('\n');
+        message.textContent = importedMessage + '\n\n' + failures.join('\n\n');
       }
     } else if (ticket === importTicket) {
       importDialog.close();
       form.reset();
       setFiles([]);
     }
-    toast('已导入 ' + imported + ' 段对话');
+    toast(importedMessage);
   } catch (error) {
     if (ticket === importTicket) message.textContent = error.message;
   } finally {
     importBusy = false;
     $('#import-back').disabled = false;
     submit.disabled = Boolean(importSelection && !importPicker.selectedIds().length);
-    submit.textContent = importSelection ? '导入选中对话' : '选择要导入的对话';
+    submit.textContent = importSelection ? '导入所选对话' : '选择想要保存的对话';
   }
 }
 

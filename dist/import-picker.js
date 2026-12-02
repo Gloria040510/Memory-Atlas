@@ -48,11 +48,11 @@ export function mountImportPicker() {
       const title = document.createElement('span');
       title.textContent = item.title;
       const date = document.createElement('small');
-      date.textContent = item.date ? formatDate.format(new Date(item.date)) : '无日期';
+      date.textContent = item.date ? formatDate.format(new Date(item.date)) : '日期未知';
       row.append(input, title, date);
       rows.append(row);
     }
-    if (!matches.length) rows.textContent = '没有符合条件的对话。';
+    if (!matches.length) rows.textContent = '没有找到符合条件的对话。';
   }
 
   search.addEventListener('input', () => { page = 0; render(); });
@@ -78,7 +78,7 @@ export function mountImportPicker() {
       $('#import-inputs').hidden = true;
       $('#import-picker').hidden = false;
       $('#import-back').hidden = false;
-      submit.textContent = '导入选中对话';
+      submit.textContent = '导入所选对话';
       render();
       search.focus();
     },
@@ -90,7 +90,7 @@ export function mountImportPicker() {
       $('#import-inputs').hidden = false;
       $('#import-picker').hidden = true;
       $('#import-back').hidden = true;
-      submit.textContent = '选择要导入的对话';
+      submit.textContent = '选择想要保存的对话';
       submit.disabled = false;
       rows.replaceChildren();
     },

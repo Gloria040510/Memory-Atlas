@@ -414,7 +414,7 @@ select {
 .search-box input[type='search'] {
   outline: none;
   border: 0;
-  width: min(170px, 15vw);
+  width: clamp(170px, 19vw, 250px);
   min-width: 0;
   height: 36px;
   background: transparent;
@@ -819,6 +819,24 @@ select {
   color: var(--muted);
   font-size: 0.875rem;
 }
+.model-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.model-source .text-button {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.annual-note {
+  margin: 0 0 1rem;
+  padding: 0.35rem 0 0.35rem 1rem;
+  border-inline-start: 1px solid var(--gold);
+  color: var(--starlight);
+  font: 480 clamp(1.05rem, 2.1vw, 1.35rem)/1.75 var(--serif);
+}
 .model-inputs {
   display: grid;
   gap: 11px;
@@ -845,6 +863,7 @@ select {
 }
 .model-confirm p {
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .import-picker-bar {
   display: flex;
@@ -1152,6 +1171,14 @@ select {
 }
 .empty-copy {
   grid-column: 1 / -1;
+}
+.empty-copy p + p,
+#clear-confirm p + p {
+  margin-top: 0.55rem;
+}
+.question-intro {
+  color: var(--muted);
+  margin-bottom: 0.8rem;
 }
 
 dialog {

@@ -7,7 +7,7 @@ export function modelConnection(baseUrl, model, key) {
   try {
     url = new URL(baseUrl.trim());
   } catch {
-    throw new Error('请填写完整的 Base URL，例如 https://api.openai.com/v1。');
+    throw new Error('请检查 Base URL 是否正确。');
   }
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.has(url.hostname)))
     throw new Error('请输入 HTTPS 地址。本机模型可以使用 localhost HTTP。');
@@ -100,8 +100,8 @@ function modelText(format, data) {
 }
 
 function requestError(status) {
-  if (status === 401 || status === 403) return '服务拒绝了请求，请检查 Key、模型权限和浏览器访问设置。';
-  if (status === 402 || status === 429) return '服务额度不足或请求过多，请检查账户额度后再试。';
+  if (status === 401 || status === 403) return '请检查 API Key 的访问权限或账户余额。';
+  if (status === 402 || status === 429) return '请检查 API Key 的访问权限或账户余额。';
   if (status === 404 || status === 405) return '找不到接口或模型，请检查 Base URL 和模型名。';
   return '模型服务返回 HTTP ' + status + '，请检查地址、模型和服务状态。';
 }
@@ -125,13 +125,13 @@ export async function requestModel(connection, system, prompt, { signal, fetcher
     } catch (error) {
       if (signal?.aborted) throw error;
       if (timeout.aborted) throw new Error('模型请求超时，请缩小分析范围或换用较快的模型。');
-      throw new Error('无法连接模型服务。请确认地址可访问，而且服务允许当前网页跨域访问。');
+      throw new Error('当前浏览器无法直接访问该模型接口，请检查服务商的跨域配置。');
     }
     if ([404, 405].includes(response.status) && index < connection.endpoints.length - 1) continue;
     if (!response.ok) throw new Error(requestError(response.status));
     const data = await response.json().catch(() => null);
     const text = data && modelText(connection.format, data);
-    if (typeof text !== 'string' || !text.trim()) throw new Error('接口没有返回可读的模型文本。');
+    if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
     return text.trim();
   }
   throw new Error('找不到模型接口。');
@@ -144,5 +144,5 @@ export function modelJson(text) {
   try {
     if (start >= 0 && end >= start) return JSON.parse(clean.slice(start, end + 1));
   } catch {}
-  throw new Error('模型没有返回完整的结构化结果，可换一个支持文本生成的模型再试。');
+  throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
 }

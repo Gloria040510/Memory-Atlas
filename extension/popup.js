@@ -3,9 +3,9 @@ async function update(){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
   id=tab?.url?.startsWith('https://chatgpt.com/')?tab.url.match(/\/c\/([a-zA-Z0-9-]+)/)?.[1]:null;
   const state=await chrome.runtime.sendMessage({type:'STATUS'});active=!!state.enabled?.[id];
-  const toggle=document.querySelector('#toggle');toggle.disabled=!id;toggle.textContent=id?(active?'暂停当前对话并清除待传':'开启当前对话'):'请打开一段 ChatGPT 对话';
+  const toggle=document.querySelector('#toggle');toggle.disabled=!id;toggle.textContent=id?(active?'暂停当前对话并清除待传内容':'同步当前对话'):'请先打开一段 ChatGPT 对话。';
   const {captureStatus}=await chrome.storage.local.get('captureStatus');
-  document.querySelector('#status').textContent=state.count?state.count+' 段对话等待同步':state.synced?.[id]?'已同步：'+new Date(state.synced[id]).toLocaleTimeString():active?'采集中，回答完成后自动同步':'采集未开启';
+  document.querySelector('#status').textContent=state.count?state.count+' 段对话等待同步':state.synced?.[id]?'已同步：'+new Date(state.synced[id]).toLocaleTimeString():active?'同步中':'未开启';
   if(captureStatus?.id===id&&active)document.querySelector('#status').textContent+=' · '+captureStatus.text;
 }
 document.querySelector('#toggle').onclick=async()=>{const r=await chrome.runtime.sendMessage({type:'TOGGLE',id,enabled:!active});if(r.ok)await update();else document.querySelector('#status').textContent=r.error};
@@ -46,7 +46,7 @@ importOpen.addEventListener('click', async () => {
   try {
     const result = await chrome.runtime.sendMessage({ type: 'IMPORT_OPEN', tabs });
     batchStatus.textContent = result.ok
-      ? (result.queued ? '已排队 ' : '已导入 ') + result.count + ' 段。' +
+      ? (result.queued ? '已进入同步队列 ' : '已导入 ') + result.count + ' 段。' +
         (result.errors?.length ? '\n' + result.errors.join('\n') : '')
       : result.error;
     if (result.ok) await listOpenChats();

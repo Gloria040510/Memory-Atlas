@@ -44,7 +44,7 @@
       const conversation=await snapshot(id,messages);
       const response=await chrome.runtime.sendMessage({type:'CAPTURE',conversation});
       if(response?.ok)last=signature;
-      await chrome.storage.local.set({captureStatus:{time:new Date().toISOString(),id,text:response?.ok?(response.queued?'已暂存，等待图谱接收':'已同步'):response?.error??'采集失败'}});
+      await chrome.storage.local.set({captureStatus:{time:new Date().toISOString(),id,text:response?.ok?(response.queued?'等待同步':'已同步'):response?.error??'采集失败'}});
     }catch{}finally{running=false}
   }
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});

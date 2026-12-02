@@ -222,7 +222,9 @@ class Film:
                       (x + 21, y + 11)), fill="#fbedd1", outline="#41372d", width=1)
 
     def opening(self, image, draw, time):
-        self.headline(draw, time, "聊过的，\n还能找回来。", "把 ChatGPT 对话整理成一张可以回看的星图。", top=171)
+        self.label(draw, 66, 199, "我们每天都在学习，", 37, INK, True, 550)
+        self.label(draw, 66, 259, "却很少有机会看见", 37, INK, True, 550)
+        self.label(draw, 66, 319, "自己的学习过程。", 37, INK, True, 550)
         self.galaxy(draw, (515, 119, 679, 461), time, reveal=0.78 + 0.22 * smooth(time / 3), labels=False)
         for index, (name, label, x, y) in enumerate((
             ("owl", "从 AlphaFold 看科学发现", 619, 175),
@@ -344,9 +346,9 @@ class Film:
         self.galaxy(draw, (40, 115, 1200, 471), time, labels=False)
         draw.rounded_rectangle((330, 216, 950, 514), radius=22, fill="#191925", outline="#5c4a52")
         self.star(draw, 640, 257, 16, GOLD)
-        self.label(draw, 640, 299, "用自己的对话，做一张星图。", 35, INK, True, 550, "mt")
-        self.label(draw, 640, 363, "Memory Atlas", 21, MUTED, True, 480, "mt")
-        self.chip(draw, (558, 421, 722, 466), "进入星图", selected=True)
+        self.label(draw, 640, 300, "下一次，当你想不起自己是从什么时候", 29, INK, True, 550, "mt")
+        self.label(draw, 640, 348, "开始懂得一件事的，回来看看。", 29, INK, True, 550, "mt")
+        self.label(draw, 640, 435, "Memory Atlas", 21, MUTED, True, 480, "mt")
 
     def frame(self, scene, t, absolute):
         image = self.bg.copy()
@@ -366,8 +368,8 @@ class Film:
         self.galaxy(draw, (525, 107, 688, 468), 1.5, labels=False)
         self.star(draw, 85, 161, 13, GOLD)
         self.label(draw, 111, 151, "Memory Atlas", 22, GOLD, True, 530)
-        self.label(draw, 64, 220, "从一份对话", 60, INK, True, 560)
-        self.label(draw, 64, 306, "到一张星图", 60, INK, True, 560)
+        self.label(draw, 64, 220, "从一个问题，", 60, INK, True, 560)
+        self.label(draw, 64, 306, "到一片星图", 60, INK, True, 560)
         self.label(draw, 68, 441, "导入 · 图谱 · 原文 · 回顾 · 复习", 21, MUTED)
         for name, x, y in (("owl", 740, 139), ("cat", 1018, 210), ("moth", 821, 478)):
             pet = self.pet(name, 78)

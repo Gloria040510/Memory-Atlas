@@ -66,7 +66,7 @@ export async function analyzeSessions(connection, sessions, scope, { signal, pro
   const batches = Math.ceil(records.length / batchSize);
   for (let start = 0; start < records.length; start += batchSize) {
     signal?.throwIfAborted();
-    progress('正在读第 ' + (start / batchSize + 1) + ' / ' + batches + ' 批对话…');
+    progress('正在阅读第 ' + (start / batchSize + 1) + ' / ' + batches + ' 批对话……');
     const batch = records.slice(start, start + batchSize);
     const raw = await requestModel(connection, sourceInstruction,
       '每段对话都返回一个条目。topic 是能区分问题的主题名（最多 16 字），note 用一句话解释这段实际在问或做什么（最多 60 字）。保留每个输入的原始 id，禁止遗漏。格式 {"rows":[{"id":"1","topic":"主题","note":"归纳"}]}。\n资料：' +
@@ -77,12 +77,12 @@ export async function analyzeSessions(connection, sessions, scope, { signal, pro
       const row = byId.get(record.id);
       const topic = field(row?.topic, 34);
       const note = field(row?.note, 120);
-      if (!topic || !note) throw new Error('模型漏掉了部分对话，请换一个模型或缩小范围后重试。');
+      if (!topic || !note) throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
       notes.push({ id: record.id, date: record.date, topic, note });
     }
   }
   signal?.throwIfAborted();
-  progress('正在合并主题，撰写回顾…');
+  progress('正在梳理主题之间的关联，生成阶段回顾……');
   const raw = await requestModel(connection, sourceInstruction,
     '将同类对话归入具体、简短的主题，最多 18 个。topics 中每个对话 id 只出现一次，所有 id 都要归组。回顾给 1 到 3 段，每段最多 100 字，引用支撑这段话的对话 id。讲清实际讨论的问题和反复出现的线索，无据时不猜。格式 {"topics":[{"name":"主题","refs":["1"]}],"review":[{"text":"回顾原文","refs":["1"]}]}。\n回顾范围：' +
     scope + '\n资料：' +
@@ -114,6 +114,6 @@ export async function analyzeSessions(connection, sessions, scope, { signal, pro
       : [];
     return text && refs.length ? [{ text, refs }] : [];
   });
-  if (!review.length) throw new Error('模型回顾没有可核对的来源，请换一个模型后重试。');
+  if (!review.length) throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
   return { scope, signature: analysisSignature(sessions), groups: [...groups.values()], review };
 }

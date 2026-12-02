@@ -60,7 +60,7 @@ self.addEventListener(
             imported.add(id);
           }
         } catch (error) {
-          failures.push((name ? name + ' · ' : '') + error.message);
+          failures.push((name ? '读取失败：' + name + '\n' : '') + '失败原因：' + error.message);
         }
       }
       if (preview) {
