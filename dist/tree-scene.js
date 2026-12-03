@@ -174,7 +174,7 @@ export function treeTopper(svg) {
   topper.append(svg('polygon', { class: 'tree-star', points: star.map(p => p.join(',')).join(' ') }));
   for (let i = 0; i < 10; i += 2) {
     const [ax, ay] = star[i], [bx, by] = star[i + 1];
-    topper.append(svg('path', { d: `M0 0L${ax} ${ay}L${bx} ${by}Z`, fill: ['#fff4bd','#e7a64e','#f3c679','#b97d36','#fff0ae'][i / 2] }));
+    topper.append(svg('path', { d: `M0 0L${ax} ${ay}L${bx} ${by}Z`, fill: ['#e5d2a6','#b69362','#c9ac7b','#977749','#d9c499'][i / 2] }));
   }
   return topper;
 }
