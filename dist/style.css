@@ -16,9 +16,9 @@
 
 :root {
   color-scheme: dark;
-  --page: #0a120f;
-  --card: #132019;
-  --raised: #23352a;
+  --page: #080d17;
+  --card: #111928;
+  --raised: #202c40;
   --ink: #f1eadd;
   --muted: #b6ad9d;
   --line: #e2c69a30;
@@ -45,7 +45,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--page);
+  background: radial-gradient(ellipse at 55% 65%, #142139 0, #0b1221 32%, var(--page) 70%);
   color: var(--ink);
   font: 430 1rem/1.64 var(--sans);
 }
@@ -264,12 +264,11 @@ button.nav-link {
 }
 
 .atlas-stage {
-  --plot-height: clamp(392px, 58vh, 652px);
+  --plot-height: clamp(410px, 61vh, 720px);
   position: relative;
   isolation: isolate;
   padding: clamp(25px, 3.9vw, 58px) 0 clamp(26px, 4vw, 58px);
-  border-bottom: 1px solid var(--line);
-  background: #090f16;
+  background: #0b1221;
   color: var(--ink);
 }
 .atlas-stage::before {
@@ -281,7 +280,8 @@ button.nav-link {
     radial-gradient(circle at 19% 33%, #bfc9e47a 0 1px, transparent 1.45px) 0 0 / 137px 141px,
     radial-gradient(circle at 65% 26%, #edd6af54 0 .8px, transparent 1.4px) 19px 25px / 197px 173px,
     radial-gradient(circle at 28% 69%, #bac7e252 0 .65px, transparent 1.2px) 41px 9px / 107px 119px,
-    radial-gradient(ellipse at 17% 7%, #233247, transparent 64%);
+    radial-gradient(ellipse at 26% 10%, #25334c, transparent 66%),
+    linear-gradient(180deg, #0b1120 30%, #090e19 87%, #0b1221);
   pointer-events: none;
 }
 .workspace-heading {
@@ -297,13 +297,13 @@ button.nav-link {
   letter-spacing: 0.025em;
 }
 .workspace-heading .button {
-  background: #192820;
+  background: var(--card);
   border-color: var(--strong-line);
   color: var(--gold);
   white-space: nowrap;
 }
 .workspace-heading .button:hover {
-  background: #354e3f;
+  background: var(--raised);
 }
 .demo-film {
   width: min(940px, calc(100% - 64px));
@@ -348,7 +348,7 @@ button.nav-link {
   border: 1px solid #92764c;
   border-radius: 3px;
   background: var(--card);
-  box-shadow: 0 23px 58px #0008, 0 0 0 4px #090e0bab, 0 0 0 5px #b3936036;
+  box-shadow: 0 23px 58px #0008, 0 0 0 4px #090e17ab, 0 0 0 5px #b3936036;
 }
 .toolbar,
 .toolbar-start,
@@ -364,7 +364,7 @@ button.nav-link {
   padding: 12px 15px;
   justify-content: space-between;
   border-bottom: 1px solid var(--night-line);
-  background: #111c17;
+  background: #101828;
 }
 .toolbar-start,
 .tools {
@@ -476,13 +476,16 @@ select {
   color: var(--starlight);
 }
 .view-control button[aria-pressed='true'] {
-  background: #2d493b;
+  background: #26344a;
   color: #fff3d9;
 }
 
 .atlas-grid {
+  --index-width: 276px;
+  --plot-fit: min(var(--plot-height), calc((100cqi - var(--index-width)) * 514 / 900));
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 276px;
+  grid-template-columns: minmax(0, 1fr) var(--index-width);
 }
 .chart {
   min-width: 0;
@@ -492,7 +495,7 @@ select {
 .plot {
   position: relative;
   isolation: isolate;
-  height: var(--plot-height);
+  height: var(--plot-fit);
   overflow: hidden;
 }
 .plot::before {
@@ -501,12 +504,12 @@ select {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse at 50% 40%, #23392e 12%, transparent 75%),
+    radial-gradient(ellipse at 50% 40%, #202c44 12%, transparent 75%),
     var(--page);
   pointer-events: none;
 }
 .winter-plot::before {
-  background: radial-gradient(ellipse at 50% 65%, #162223 0, #080f17 67%, #070d13 100%);
+  background: radial-gradient(ellipse at 50% 65%, #151f34 0, #090e1a 68%, #060a13 100%);
 }
 .graph {
   position: absolute;
@@ -788,12 +791,12 @@ select {
   min-height: 36px;
   border: 1px solid #b9975e9c;
   border-radius: 4px;
-  background: #172d25e8;
+  background: #141e31eb;
   color: #f1d4a4;
   font-size: 0.875rem;
 }
 .plot-actions button:hover:enabled {
-  background: #294639;
+  background: #293751;
   border-color: #e4ba76;
 }
 .motion-toggle {
@@ -815,9 +818,9 @@ select {
   padding: 8px 11px;
   border: 1px solid #b78b64;
   border-radius: 5px;
-  background: #20382d;
+  background: #1b2940;
   color: #fff0d4;
-  box-shadow: 0 6px 18px #162d2350;
+  box-shadow: 0 6px 18px #09111f80;
   pointer-events: none;
   font-size: 0.84rem;
   overflow-wrap: anywhere;
@@ -919,12 +922,12 @@ select {
 
 .atlas-index {
   min-width: 0;
-  max-height: calc(var(--plot-height) + 43px);
+  max-height: calc(var(--plot-fit) + 43px);
   padding: 14px 16px;
   overflow: auto;
   border-left: 1px solid var(--night-line);
-  background: #111c17;
-  scrollbar-color: #796747 #111c17;
+  background: linear-gradient(172deg, #141e30, #101827 55%, #0d1524);
+  scrollbar-color: #796747 #101828;
 }
 .model-review {
   padding: 19px 0;
@@ -1629,7 +1632,7 @@ hr {
     width: calc(100% - 52px);
   }
   .atlas-grid {
-    grid-template-columns: minmax(0, 1fr) 237px;
+    --index-width: 237px;
   }
   .atlas-index {
     padding-inline: 12px;
@@ -1712,6 +1715,7 @@ hr {
     width: 100%;
   }
   .atlas-grid {
+    --plot-fit: min(var(--plot-height), calc(100cqi * 512 / 670));
     grid-template-columns: minmax(0, 1fr);
   }
   .graph {

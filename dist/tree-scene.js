@@ -135,20 +135,20 @@ export function winterHall(svg) {
   const hall = svg('g', { class: 'winter-hall', 'aria-hidden': 'true', 'clip-path': 'url(#atlas-hall-crop)' });
   const crop = svg('clipPath', { id: 'atlas-hall-crop' });
   crop.append(svg('rect', { width: 900, height: 514 }));
-  const shade = svg('radialGradient', { id: 'atlas-hall-shade', cx: '50%', cy: '61%', r: '65%' });
-  for (const [offset, opacity] of [['26%', 0.08], ['62%', 0.32], ['100%', 0.92]])
-    shade.append(svg('stop', { offset, 'stop-color': '#071016', 'stop-opacity': opacity }));
+  const shade = svg('radialGradient', { id: 'atlas-hall-shade', cx: '50%', cy: '58%', r: '71%' });
+  for (const [offset, opacity] of [['32%', 0.03], ['69%', 0.15], ['100%', 0.68]])
+    shade.append(svg('stop', { offset, 'stop-color': '#080d1b', 'stop-opacity': opacity }));
   hall.append(
     crop,
     shade,
-    svg('rect', { width: 900, height: 514, fill: '#080f17' }),
+    svg('rect', { width: 900, height: 514, fill: '#080d1b' }),
     svg('image', {
-      class: 'winter-hall-image', href: 'december/assets/winter-palace.webp',
-      y: -137, width: 900, height: 730, preserveAspectRatio: 'none', opacity: 0.74,
+      class: 'winter-hall-image', href: 'media/december-grand-hall.webp',
+      y: -42, width: 900, height: 556, preserveAspectRatio: 'none',
     }),
     svg('rect', { width: 900, height: 514, fill: 'url(#atlas-hall-shade)' }),
   );
-  for (let index = 0; index < 106; index++) {
+  for (let index = 0; index < 72; index++) {
     hall.append(svg('circle', {
       class: 'winter-sky-star',
       cx: 40 + random('hall-x-' + index) * 820,

@@ -391,7 +391,7 @@ export function mountGrowth(api) {
       volume.replaceWith(image);
     }
     svg.removeAttribute('hidden');
-    svg.setAttribute('style', 'width:1200px;height:686px;background:#10221a');
+    svg.setAttribute('style', 'width:1200px;height:686px;background:#080d17');
     svg.setAttribute('viewBox', '0 0 900 514');
     svg.classList.remove('tree-compact');
     svg.classList.add('motion-paused');

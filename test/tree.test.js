@@ -25,12 +25,12 @@ test('fir geometry has particles on all sides and along the full crown', () => {
 });
 
 test('the trunk reaches the floor and roots extend around it', () => {
-  const vertices = treeWood().flatMap(face => face.vertices);
+  const vertices = treeWood().surfaces.flatMap(face => face.vertices);
   assert.ok(vertices.some(point => point.y < 380));
-  assert.ok(vertices.some(point => point.y > 445 && point.x > 65));
-  assert.ok(vertices.some(point => point.y > 445 && point.x < -65));
-  assert.ok(vertices.some(point => point.y > 445 && point.z > 65));
-  assert.ok(vertices.some(point => point.y > 445 && point.z < -65));
+  assert.ok(vertices.some(point => point.y > 443 && point.x > 350));
+  assert.ok(vertices.some(point => point.y > 443 && point.x < -330));
+  assert.ok(vertices.some(point => point.y > 443 && point.z > 250));
+  assert.ok(vertices.some(point => point.y > 443 && point.z < -180));
 });
 
 test('the Christmas tree gives every visible node a stable spot at full density', () => {
