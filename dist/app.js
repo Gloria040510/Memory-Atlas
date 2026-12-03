@@ -458,6 +458,7 @@ function render(reset) {
   if (!data.byId.has(state.topic)) state.topic = null;
   const filter = filteredGraph(data);
   const isMap = state.view === 'map';
+  $('#plot').classList.toggle('winter-plot', isMap);
   $('#sample-label').hidden = Boolean(state.archive);
   $('#toggle-dataset').hidden = !state.archive;
   $('#toggle-dataset').value = state.dataset;

@@ -1,4 +1,4 @@
-import { treePositions, treeLabels, letterFrame, treeArtwork } from './tree-scene.js';
+import { treePositions, treeLabels, letterFrame, treeArtwork, winterAtmosphere } from './tree-scene.js';
 import { typeLabels } from './analysis.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
@@ -50,6 +50,12 @@ export class AtlasGraph {
     this.edgeElements = [];
     this.frame = letterFrame(svg, star);
     this.illustration = treeArtwork(svg, star);
+    this.atmosphere = winterAtmosphere(svg);
+    this.motionControl = element.closest('.plot')?.querySelector('[data-motion-toggle]');
+    this.motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    this.setMotion(!this.motionPreference.matches);
+    this.motionPreference.addEventListener?.('change', () => this.setMotion(!this.motionPreference.matches));
+    this.motionControl?.addEventListener('click', () => this.setMotion(!this.motion));
     this.compact = matchMedia('(max-width: 740px)');
     this.compact.addEventListener?.('change', () => {
       if (this.data) this.render(...this.data, this.selected, true);
@@ -70,7 +76,11 @@ export class AtlasGraph {
       element.classList.add('panning');
     });
     element.addEventListener('pointermove', (event) => {
-      if (!this.drag || event.pointerId !== this.drag.id) return;
+      if (!this.drag) {
+        if (this.motion && event.pointerType === 'mouse') this.shiftSnow(event);
+        return;
+      }
+      if (event.pointerId !== this.drag.id) return;
       const scale = element.getScreenCTM()?.a || 1;
       this.x += (event.clientX - this.drag.x) / scale;
       this.y += (event.clientY - this.drag.y) / scale;
@@ -86,6 +96,26 @@ export class AtlasGraph {
     element.addEventListener('pointerup', finish.bind(this));
     element.addEventListener('pointercancel', finish.bind(this));
     element.addEventListener('lostpointercapture', finish.bind(this));
+    element.addEventListener('pointerleave', () => this.atmosphere.removeAttribute('transform'));
+  }
+
+  setMotion(enabled) {
+    this.motion = enabled && !this.motionPreference.matches;
+    this.element.classList.toggle('motion-paused', !this.motion);
+    if (!this.motion) this.atmosphere.removeAttribute('transform');
+    if (!this.motionControl) return;
+    this.motionControl.disabled = this.motionPreference.matches;
+    this.motionControl.setAttribute('aria-pressed', String(this.motion));
+    this.motionControl.title = this.motion ? '暂停动效' : '播放动效';
+    this.motionControl.querySelector('use').setAttribute('href', this.motion ? '#i-pause' : '#i-play');
+  }
+
+  shiftSnow(event) {
+    const rect = this.element.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 11;
+    this.atmosphere.setAttribute('transform', `translate(${x} ${y})`);
   }
 
   transform() {
@@ -125,10 +155,12 @@ export class AtlasGraph {
     const labels = treeLabels(nodes, points);
     this.element.classList.toggle('tree-compact', this.compact.matches);
     this.element.classList.toggle('tree-empty', nodes.length === 0);
-    this.element.setAttribute('viewBox', this.compact.matches ? '155 9 590 489' : '0 0 900 514');
+    this.element.setAttribute('viewBox', this.compact.matches ? '115 2 670 512' : '0 0 900 514');
     this.layer = svg('g');
     this.layer.append(this.illustration);
-    this.element.replaceChildren(this.frame, this.layer);
+    const camera = svg('g', { class: 'winter-camera' });
+    camera.append(this.layer);
+    this.element.replaceChildren(camera, this.atmosphere, this.frame);
     this.transform();
     const byId = new Map(nodes.map((node) => [node.id, node]));
     for (const edge of edges) {
@@ -184,7 +216,7 @@ export class AtlasGraph {
           'node' +
           (topic ? ' node-topic' : memory ? ' node-memory' : question ? ' node-question' : '') +
           (node.id === selected ? ' node-selected' : ''),
-        style: '--node:' + point.color,
+        style: `--node: ${point.color}; --light-delay: ${-point.y / 57}s`,
       });
       item.append(
         svg('circle', { r: topic ? radius + 8 : 11, fill: 'transparent' }),

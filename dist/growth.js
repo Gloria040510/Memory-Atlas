@@ -380,12 +380,13 @@ export function mountGrowth(api) {
       'text/markdown;charset=utf-8',
     );
   };
-  $('#export-graph').onclick = () => {
+  $('#export-graph').onclick = safe(async () => {
     const svg = $('#graph').cloneNode(true);
     svg.removeAttribute('hidden');
-    svg.setAttribute('style', 'width:1200px;height:686px;background:#f5eddb');
+    svg.setAttribute('style', 'width:1200px;height:686px;background:#10221a');
     svg.setAttribute('viewBox', '0 0 900 514');
     svg.classList.remove('tree-compact');
+    svg.classList.add('motion-paused');
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     svg.setAttribute('width', '1200');
     svg.setAttribute('height', '686');
@@ -403,12 +404,30 @@ export function mountGrowth(api) {
       })
       .join('\n');
     svg.prepend(style);
+    const backdrop = svg.querySelector('.winter-tree-image');
+    if (backdrop) {
+      try {
+        const response = await fetch(backdrop.getAttribute('href'));
+        if (!response.ok) throw new Error();
+        const file = await response.blob();
+        const image = file.type === 'image/webp' ? file : file.slice(0, file.size, 'image/webp');
+        const data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(image);
+        });
+        backdrop.setAttribute('href', data);
+      } catch {
+        backdrop.remove();
+      }
+    }
     download(
       new XMLSerializer().serializeToString(svg),
       'memory-atlas-graph.svg',
       'image/svg+xml',
     );
-  };
+  });
   $('#sync-enabled').checked =
     localStorage.getItem('atlas-sync-enabled') === 'true';
   $('#sync-enabled').onchange = (e) => {

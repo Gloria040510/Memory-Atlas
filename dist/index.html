@@ -66,6 +66,8 @@
         <path d="M12 5v14M5 12h14" />
       </symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24">
         <path d="m6 6 12 12M6 18 18 6" />
       </symbol>
@@ -168,7 +170,7 @@
             </div>
             <div class="atlas-grid">
               <div class="chart">
-                <div class="plot" id="plot">
+                <div class="plot winter-plot" id="plot">
                   <svg
                     id="graph"
                     class="graph"
@@ -185,6 +187,9 @@
                     hidden
                   ></div>
                   <div class="plot-actions" id="plot-actions">
+                    <button type="button" class="motion-toggle" data-motion-toggle aria-label="星图动效" aria-pressed="true" title="暂停动效">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
+                    </button>
                     <div class="zoom-controls">
                       <button
                         type="button"

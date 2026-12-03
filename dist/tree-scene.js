@@ -157,7 +157,23 @@ export function treeArtwork(svg, star) {
     gradient.append(svg('stop', { offset, 'stop-color': color }));
   const clip = svg('clipPath', { id: 'atlas-tree-clip' });
   clip.append(svg('path', { d: canopy }));
-  defs.append(gradient, clip);
+  const vignette = svg('linearGradient', { id: 'atlas-winter-vignette' });
+  for (const [offset, opacity] of [['0%', 0.55], ['19%', 0.24], ['35%', 0], ['65%', 0], ['81%', 0.24], ['100%', 0.55]])
+    vignette.append(svg('stop', { offset, 'stop-color': '#071512', 'stop-opacity': opacity }));
+  const light = svg('radialGradient', { id: 'atlas-winter-light' });
+  light.append(
+    svg('stop', { offset: '0%', 'stop-color': '#ffd592', 'stop-opacity': 0.58 }),
+    svg('stop', { offset: '100%', 'stop-color': '#e8a85a', 'stop-opacity': 0 }),
+  );
+  const imageFade = svg('linearGradient', { id: 'atlas-winter-fade', x2: '0%', y2: '100%' });
+  imageFade.append(
+    svg('stop', { offset: '0%', 'stop-color': 'black' }),
+    svg('stop', { offset: '5.5%', 'stop-color': 'white' }),
+    svg('stop', { offset: '100%', 'stop-color': 'white' }),
+  );
+  const mask = svg('mask', { id: 'atlas-winter-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 45, width: 900, height: 478 });
+  mask.append(svg('rect', { x: 0, y: 45, width: 900, height: 478, fill: 'url(#atlas-winter-fade)' }));
+  defs.append(gradient, clip, vignette, light, imageFade, mask);
   scene.append(
     defs,
     svg('ellipse', { class: 'tree-ground', cx: 451, cy: 475, rx: 127, ry: 5 }),
@@ -200,8 +216,50 @@ export function treeArtwork(svg, star) {
     clipped.append(svg('circle', { class: 'pine-grain', cx: x, cy: y, r: i % 5 === 0 ? 1.25 : 0.65 }));
   }
   scene.append(clipped);
-  const topper = svg('g', { class: 'tree-topper', transform: 'translate(450 48)' });
+  scene.append(
+    svg('image', {
+      class: 'winter-tree-image',
+      href: 'media/december-night-tree.webp',
+      y: 45,
+      width: 900,
+      height: 478,
+      preserveAspectRatio: 'none',
+      mask: 'url(#atlas-winter-mask)',
+    }),
+    svg('rect', { width: 900, height: 514, fill: 'url(#atlas-winter-vignette)' }),
+  );
+  const lights = svg('g', { class: 'winter-lights' });
+  for (const [index, [x, y]] of [[450, 49], [430, 139], [482, 173], [395, 216], [503, 225], [355, 277], [445, 307], [539, 284], [321, 352], [394, 376], [526, 364], [568, 389]].entries()) {
+    lights.append(svg('circle', {
+      cx: x,
+      cy: y,
+      r: index === 0 ? 57 : 15,
+      fill: 'url(#atlas-winter-light)',
+      style: `--light-delay: ${-index * 0.83}s`,
+    }));
+  }
+  scene.append(lights);
+  const topper = svg('g', { class: 'tree-topper', transform: 'translate(450 43)' });
   topper.append(svg('circle', { r: 25 }), star(20, 'tree-star'), star(8, 'tree-star-center'));
   scene.append(topper);
   return scene;
+}
+
+export function winterAtmosphere(svg) {
+  const air = svg('g', { class: 'winter-atmosphere', 'aria-hidden': 'true' });
+  for (let index = 0; index < 36; index++) {
+    const near = index % 6 === 0;
+    const x = 19 + random('winter-x-' + index) * 862;
+    const y = 18 + random('winter-y-' + index) * 473;
+    const duration = 11 + random('winter-speed-' + index) * 15;
+    const drift = 15 + random('winter-drift-' + index) * 31;
+    air.append(svg('circle', {
+      class: near ? 'snow-particle snow-near' : 'snow-particle',
+      cx: x,
+      cy: y,
+      r: near ? 2.5 : 0.8 + random('winter-size-' + index) * 0.8,
+      style: `--snow-duration: ${duration}s; --snow-delay: ${-duration * random('winter-phase-' + index)}s; --snow-drift: ${drift}px`,
+    }));
+  }
+  return air;
 }

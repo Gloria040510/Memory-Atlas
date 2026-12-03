@@ -502,6 +502,9 @@ select {
     linear-gradient(120deg, #f6eedc, #ede1c7);
   pointer-events: none;
 }
+.winter-plot::before {
+  background: radial-gradient(ellipse at 50% 65%, #273d32 0, #101f1a 55%, #081411 100%);
+}
 .graph {
   position: absolute;
   inset: 0;
@@ -516,17 +519,61 @@ select {
 }
 .letter-frame {
   fill: none;
-  stroke: #aa9061;
+  stroke: #e2bd81;
   stroke-width: 0.75;
   opacity: 0.7;
   pointer-events: none;
 }
 .paper-spark {
-  fill: #a68950;
+  fill: #d7ac6c;
   stroke: none;
 }
 .tree-artwork {
   pointer-events: none;
+}
+.winter-tree-image {
+  opacity: 0.98;
+}
+.winter-camera {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: winter-camera 13s ease-in-out infinite alternate;
+}
+.winter-lights circle {
+  opacity: 0.29;
+  animation: winter-light 7s ease-in-out var(--light-delay, 0s) infinite alternate;
+}
+.winter-atmosphere {
+  pointer-events: none;
+}
+.snow-particle {
+  fill: #f5ead4;
+  opacity: 0.34;
+  animation: winter-snow var(--snow-duration, 15s) linear var(--snow-delay, 0s) infinite;
+}
+.snow-near {
+  fill: #f3dcaa;
+  filter: blur(0.65px);
+}
+.graph.motion-paused .winter-camera,
+.graph.motion-paused .winter-lights circle,
+.graph.motion-paused .snow-particle,
+.graph.motion-paused .tree-star,
+.graph.motion-paused .node-halo {
+  animation-play-state: paused;
+}
+@keyframes winter-light {
+  from { opacity: 0.22; }
+  to { opacity: 0.82; }
+}
+@keyframes winter-camera {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-1.5px) scale(1.006); }
+}
+@keyframes winter-snow {
+  0% { transform: translate(0, -26px); opacity: 0; }
+  18%, 82% { opacity: 0.48; }
+  100% { transform: translate(var(--snow-drift, 25px), 75px); opacity: 0; }
 }
 .tree-ground {
   fill: #7d725c;
@@ -565,10 +612,16 @@ select {
   stroke-dasharray: 1 3;
 }
 .tree-star {
-  fill: #b68b43;
+  fill: #ffd291;
+  filter: drop-shadow(0 0 7px #ffc165);
+  animation: winter-star 4s ease-in-out infinite alternate;
+}
+@keyframes winter-star {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
 }
 .tree-star-center {
-  fill: #ead49d;
+  fill: #fff3c8;
 }
 .tree-empty .tree-artwork {
   opacity: 0.24;
@@ -577,7 +630,7 @@ select {
   fill: none;
   stroke: #e7cb98;
   stroke-width: 0.78;
-  opacity: 0.17;
+  opacity: 0.13;
   pointer-events: none;
   transition: opacity 0.18s ease, stroke-width 0.18s ease;
 }
@@ -594,20 +647,23 @@ select {
 .graph .edge-active {
   opacity: 0.95;
   stroke-width: 1.6;
-  stroke: #f6d992;
+  stroke: #ffe19a;
+  filter: drop-shadow(0 0 3px #f7bd60);
 }
 .graph .node {
   cursor: pointer;
   transition: opacity 0.18s ease;
 }
 .graph .node-muted {
-  opacity: 0.43;
+  opacity: 0.44;
 }
 .graph .node-halo {
   fill: none;
   stroke: #f4d9a2;
   stroke-width: 0.85;
-  opacity: 0.5;
+  opacity: 0.58;
+  filter: drop-shadow(0 0 4px #f5be71);
+  animation: winter-light 5.8s ease-in-out var(--light-delay, 0s) infinite alternate;
 }
 .graph .node-ring {
   fill: #244034;
@@ -615,7 +671,7 @@ select {
   stroke-width: 1;
 }
 .graph .node-dot {
-  fill: #e3c992;
+  fill: #f3d499;
   stroke: #18382b;
   stroke-width: 0.9;
 }
@@ -625,9 +681,10 @@ select {
   stroke-width: 0.8;
 }
 .graph .node-topic .node-dot {
-  fill: var(--node, #7c7760);
-  stroke: #f5dfac;
+  fill: color-mix(in srgb, var(--node, #7c7760) 78%, #fbd592);
+  stroke: #ffe5ac;
   stroke-width: 1.3;
+  filter: drop-shadow(0 0 5px #f4ba67a0);
 }
 .graph .ornament-cap,
 .graph .ornament-shine {
@@ -641,13 +698,16 @@ select {
 }
 .graph .topic-leader {
   fill: none;
-  stroke: #ad8757;
+  stroke: #cfac70;
   stroke-width: 0.9;
   opacity: 0.52;
   pointer-events: none;
 }
 .graph .label-topic {
-  fill: #263d30;
+  fill: #f5e6ca;
+  stroke: #12221a;
+  stroke-width: 2px;
+  paint-order: stroke;
   font: 560 16px var(--serif);
 }
 .graph .node:focus-visible {
@@ -669,11 +729,12 @@ select {
   stroke: #ffefc3;
   opacity: 1;
   stroke-width: 1.8;
+  animation: none;
 }
 .graph .node:hover .label-topic,
 .graph .node-selected .label-topic,
 .graph .node:focus-visible .label-topic {
-  fill: #763e32;
+  fill: #ffdc91;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -688,20 +749,25 @@ select {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 7px;
   pointer-events: none;
 }
 .plot-actions button {
   pointer-events: auto;
   min-height: 36px;
-  border: 1px solid #ab966d;
+  border: 1px solid #b9975e9c;
   border-radius: 4px;
-  background: #fbf3e3;
-  color: #314b3d;
+  background: #172d25e8;
+  color: #f1d4a4;
   font-size: 0.875rem;
 }
 .plot-actions button:hover:enabled {
-  background: #e9dcc0;
-  border-color: #876f49;
+  background: #294639;
+  border-color: #e4ba76;
+}
+.motion-toggle {
+  width: 36px;
+  padding: 0;
 }
 .zoom-controls {
   display: flex;
@@ -738,6 +804,9 @@ select {
   color: #314a3c;
   font-weight: 560;
   pointer-events: none;
+}
+.winter-plot .graph-empty {
+  color: #fff0d4;
 }
 .atlas-foot {
   display: flex;
