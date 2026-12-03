@@ -383,7 +383,9 @@ export function mountGrowth(api) {
   $('#export-graph').onclick = () => {
     const svg = $('#graph').cloneNode(true);
     svg.removeAttribute('hidden');
-    svg.setAttribute('style', 'width:1200px;height:686px;background:#241d2b');
+    svg.setAttribute('style', 'width:1200px;height:686px;background:#f5eddb');
+    svg.setAttribute('viewBox', '0 0 900 514');
+    svg.classList.remove('tree-compact');
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     svg.setAttribute('width', '1200');
     svg.setAttribute('height', '686');

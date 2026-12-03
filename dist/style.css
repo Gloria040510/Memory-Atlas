@@ -118,7 +118,7 @@ button:disabled {
   position: relative;
   z-index: 2;
   border-bottom: 1px solid #cfaf781f;
-  background: #121511;
+  background: #142820;
   color: var(--night-text);
 }
 .header-content {
@@ -256,12 +256,12 @@ button.nav-link {
 }
 
 .atlas-stage {
-  --plot-height: clamp(370px, 55vh, 630px);
+  --plot-height: clamp(392px, 58vh, 652px);
   position: relative;
   isolation: isolate;
   padding: clamp(25px, 3.9vw, 58px) 0 clamp(26px, 4vw, 58px);
   border-bottom: 1px solid var(--line);
-  background: #151815;
+  background: #172e24;
   color: var(--ink);
 }
 .atlas-stage::before {
@@ -269,7 +269,7 @@ button.nav-link {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse at 13% 2%, #b5a17c18, transparent 56%);
+  background: radial-gradient(ellipse at 13% 2%, #9a94742b, transparent 62%);
   mask-image: linear-gradient(black, transparent 86%);
   pointer-events: none;
 }
@@ -281,18 +281,18 @@ button.nav-link {
   margin-bottom: clamp(13px, 2vw, 24px);
 }
 .workspace-heading h1 {
-  color: #f0e8d8;
+  color: #f1e8d6;
   font: 480 clamp(1.85rem, 4vw, 3.3rem)/1.2 var(--serif);
   letter-spacing: 0.025em;
 }
 .workspace-heading .button {
-  background: #252a23;
+  background: #293f32;
   border-color: #b6a17c55;
   color: #e5d7bc;
   white-space: nowrap;
 }
 .workspace-heading .button:hover {
-  background: #333a30;
+  background: #354e3f;
 }
 .demo-film {
   width: min(940px, calc(100% - 64px));
@@ -333,11 +333,17 @@ button.nav-link {
 
 .atlas-panel {
   overflow: hidden;
-  border: 1px solid #cbb58b47;
+  --night-text: #2a3b30;
+  --night-muted: #565f52;
+  --night-line: #ad977160;
+  --gold: #6f512d;
+  --starlight: #284337;
+  color: var(--night-text);
+  border: 1px solid #bdab83;
   border-radius: 9px;
-  background: #191e1a;
-  box-shadow: 0 20px 58px #03060369;
-  color-scheme: dark;
+  background: #f5eddb;
+  box-shadow: 0 23px 58px #07160f77;
+  color-scheme: light;
 }
 .toolbar,
 .toolbar-start,
@@ -353,7 +359,7 @@ button.nav-link {
   padding: 12px 15px;
   justify-content: space-between;
   border-bottom: 1px solid var(--night-line);
-  background: #20251f;
+  background: #f4ead5;
 }
 .toolbar-start,
 .tools {
@@ -391,8 +397,8 @@ select {
 .toolbar select {
   color: var(--night-text);
   border-color: var(--night-line);
-  background-color: #26262d;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23e7c996' stroke-width='1.25'/%3E%3C/svg%3E");
+  background-color: #faf2e1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23615037' stroke-width='1.25'/%3E%3C/svg%3E");
 }
 #toggle-dataset {
   color: var(--gold);
@@ -404,7 +410,7 @@ select {
   padding: 0 9px;
   border: 1px solid var(--night-line);
   border-radius: 5px;
-  background: #26262d;
+  background: #faf2e1;
   color: var(--gold);
 }
 .search-box:focus-within {
@@ -466,8 +472,8 @@ select {
   color: var(--starlight);
 }
 .view-control button[aria-pressed='true'] {
-  background: #44392f;
-  color: #ffedc8;
+  background: #2d493b;
+  color: #fff3d9;
 }
 
 .atlas-grid {
@@ -476,10 +482,8 @@ select {
 }
 .chart {
   min-width: 0;
-  color: var(--starlight);
-  background:
-    radial-gradient(ellipse at 30% 56%, #36493a46, transparent 71%),
-    radial-gradient(ellipse at 75% 30%, #4c433450, transparent 61%), #121713;
+  color: var(--night-text);
+  background: #f5eddb;
 }
 .plot {
   position: relative;
@@ -492,9 +496,10 @@ select {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(#b9aa8d32 0.65px, transparent 0.85px) 0 0 / 28px 28px;
-  mask-image: radial-gradient(ellipse, black 19%, transparent 75%);
-  opacity: 0.54;
+  background:
+    radial-gradient(ellipse at 50% 40%, #fff8e8 12%, transparent 75%),
+    radial-gradient(#7964492b 0.45px, transparent 0.75px) 0 0 / 5px 5px,
+    linear-gradient(120deg, #f6eedc, #ede1c7);
   pointer-events: none;
 }
 .graph {
@@ -509,164 +514,194 @@ select {
 .graph.panning {
   cursor: grabbing;
 }
-.graph .instrument {
+.letter-frame {
   fill: none;
-  stroke: #c99962;
-  stroke-width: 0.77;
-  opacity: 0.36;
+  stroke: #aa9061;
+  stroke-width: 0.75;
+  opacity: 0.7;
+  pointer-events: none;
 }
-.graph .chart-compass {
-  opacity: 0.88;
+.paper-spark {
+  fill: #a68950;
+  stroke: none;
 }
-.graph .compass-star,
-.graph .chart-spark {
-  fill: #e5b782;
+.tree-artwork {
+  pointer-events: none;
 }
-.graph .chart-spark {
-  opacity: 0.42;
+.tree-ground {
+  fill: #7d725c;
+  opacity: 0.16;
 }
-.graph .particle {
-  fill: #dbc09f;
-  opacity: 0.43;
+.tree-trunk {
+  fill: #6d5741;
 }
-.graph .edge {
-  stroke: color-mix(in srgb, var(--edge, #c3a180) 57%, #edd5b6);
-  stroke-width: 1;
-  opacity: 0.52;
+.tree-canopy {
+  stroke: #2c493a;
+  stroke-width: 1.25;
+}
+.pine-lines {
   fill: none;
-  transition:
-    opacity 0.2s ease,
-    stroke-width 0.2s ease;
+  stroke: #afbb9b;
+  stroke-width: 0.75;
+  stroke-linecap: round;
+  opacity: 0.32;
 }
-.graph .edge-cross {
-  stroke-dasharray: 3 6;
-  opacity: 0.47;
-}
-.graph .edge-muted {
-  opacity: 0.13;
-}
-.graph .edge-active {
-  opacity: 0.94;
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 3px #b998df85);
-}
-.graph .edge-cross.edge-active {
-  animation: orbit-trace 2.6s linear infinite;
-}
-@keyframes orbit-trace {
-  to {
-    stroke-dashoffset: -18;
-  }
-}
-.graph .node {
-  --point: color-mix(in srgb, var(--node, #b6916a) 44%, #fff0d5);
-  cursor: pointer;
-  pointer-events: bounding-box;
-  transition: opacity 0.26s ease;
-}
-.graph .node-muted {
-  opacity: 0.26;
-}
-.graph .node-halo {
-  fill: var(--point);
-  opacity: 0.085;
-}
-.graph .node-ring {
+.tree-garlands {
   fill: none;
-  stroke: var(--point);
-  stroke-width: 0.95;
+  stroke: #d2b573;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1.5 4.6;
   opacity: 0.76;
 }
-.graph .node-ring-outer {
-  opacity: 0.46;
+.pine-grain {
+  fill: #ede0bb;
+  opacity: 0.58;
+}
+.tree-topper circle {
+  fill: none;
+  stroke: #ad8749;
+  stroke-width: 0.7;
   stroke-dasharray: 1 3;
 }
+.tree-star {
+  fill: #b68b43;
+}
+.tree-star-center {
+  fill: #ead49d;
+}
+.tree-empty .tree-artwork {
+  opacity: 0.24;
+}
+.graph .edge {
+  fill: none;
+  stroke: #e7cb98;
+  stroke-width: 0.78;
+  opacity: 0.17;
+  pointer-events: none;
+  transition: opacity 0.18s ease, stroke-width 0.18s ease;
+}
+.graph .edge-cross {
+  stroke-dasharray: 1.5 4;
+  opacity: 0.10;
+}
+.graph .edge-secondary {
+  opacity: 0.07;
+}
+.graph .edge-muted {
+  opacity: 0.055;
+}
+.graph .edge-active {
+  opacity: 0.95;
+  stroke-width: 1.6;
+  stroke: #f6d992;
+}
+.graph .node {
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+.graph .node-muted {
+  opacity: 0.43;
+}
+.graph .node-halo {
+  fill: none;
+  stroke: #f4d9a2;
+  stroke-width: 0.85;
+  opacity: 0.5;
+}
+.graph .node-ring {
+  fill: #244034;
+  stroke: #e6ce9c;
+  stroke-width: 1;
+}
 .graph .node-dot {
-  fill: var(--point);
-  stroke: #251e2b;
+  fill: #e3c992;
+  stroke: #18382b;
   stroke-width: 0.9;
 }
+.graph .node-question .node-dot {
+  fill: #be7462;
+  stroke: #e9c99e;
+  stroke-width: 0.8;
+}
 .graph .node-topic .node-dot {
-  stroke: var(--point);
-  stroke-width: 0.45;
-  filter: drop-shadow(0 0 8px #e7bc827a);
+  fill: var(--node, #7c7760);
+  stroke: #f5dfac;
+  stroke-width: 1.3;
 }
-.graph .node:hover .node-ring,
-.graph .node:focus-visible .node-ring,
-.graph .node-selected .node-ring {
-  opacity: 1;
-  stroke-width: 2;
+.graph .ornament-cap,
+.graph .ornament-shine {
+  fill: none;
+  stroke: #f6d99b;
+  stroke-width: 0.9;
+  pointer-events: none;
 }
-.graph .node:hover .node-dot,
-.graph .node:focus-visible .node-dot,
-.graph .node-selected .node-dot {
-  fill: #fff5dd;
+.graph .ornament-shine {
+  opacity: 0.58;
 }
-.graph .node-selected .node-ring-outer {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: star-signal 1.3s ease-out 2;
+.graph .topic-leader {
+  fill: none;
+  stroke: #ad8757;
+  stroke-width: 0.9;
+  opacity: 0.52;
+  pointer-events: none;
 }
-@keyframes star-signal {
-  from {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(1.85);
-    opacity: 0;
-  }
-}
-.graph .chart-spark:nth-of-type(3n) {
-  animation: starlight 5s ease-in-out infinite alternate;
-}
-@keyframes starlight {
-  from {
-    opacity: 0.22;
-  }
-  to {
-    opacity: 0.63;
-  }
+.graph .label-topic {
+  fill: #263d30;
+  font: 560 16px var(--serif);
 }
 .graph .node:focus-visible {
   outline: 0;
 }
-.graph .node-label {
-  fill: #e6d0bd;
-  stroke: #2a2130;
-  stroke-width: 3.25;
-  paint-order: stroke;
-  font: 12px var(--sans);
-  pointer-events: none;
+.graph .node:hover .node-dot,
+.graph .node:focus-visible .node-dot,
+.graph .node-selected .node-dot {
+  fill: #fff0c8;
+  stroke: #233e32;
+  stroke-width: 1.5;
 }
-.graph .label-topic {
-  fill: #fff0d7;
-  font: 560 18px var(--serif);
+.graph .node:hover .node-halo,
+.graph .node:focus-visible .node-halo,
+.graph .node-selected .node-halo,
+.graph .node:hover .node-ring,
+.graph .node:focus-visible .node-ring,
+.graph .node-selected .node-ring {
+  stroke: #ffefc3;
+  opacity: 1;
+  stroke-width: 1.8;
 }
-.graph .label-minor {
-  opacity: 0.85;
+.graph .node:hover .label-topic,
+.graph .node-selected .label-topic,
+.graph .node:focus-visible .label-topic {
+  fill: #763e32;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.graph.tree-compact .label-topic,
+.graph.tree-compact .topic-leader {
+  display: none;
 }
 .plot-actions {
   position: absolute;
   z-index: 1;
-  inset: auto 14px 14px;
+  inset: auto 14px 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   pointer-events: none;
 }
 .plot-actions button {
   pointer-events: auto;
   min-height: 36px;
-  border: 1px solid #9d795687;
+  border: 1px solid #ab966d;
   border-radius: 4px;
-  background: #1d1b32ea;
-  color: #f6dbb6;
+  background: #fbf3e3;
+  color: #314b3d;
   font-size: 0.875rem;
 }
 .plot-actions button:hover:enabled {
-  background: #423454;
-  border-color: #dbad74;
+  background: #e9dcc0;
+  border-color: #876f49;
 }
 .zoom-controls {
   display: flex;
@@ -683,9 +718,9 @@ select {
   padding: 8px 11px;
   border: 1px solid #b78b64;
   border-radius: 5px;
-  background: #27232b;
-  color: #f4e6ce;
-  box-shadow: 0 6px 18px #180e1a69;
+  background: #20382d;
+  color: #fff0d4;
+  box-shadow: 0 6px 18px #162d2350;
   pointer-events: none;
   font-size: 0.84rem;
   overflow-wrap: anywhere;
@@ -694,13 +729,14 @@ select {
   display: block;
 }
 .graph-tip span {
-  color: #c9baae;
+  color: #e3d4b4;
 }
 .graph-empty {
   position: absolute;
   inset: 42% 12px auto;
   text-align: center;
-  color: #ead6bc;
+  color: #314a3c;
+  font-weight: 560;
   pointer-events: none;
 }
 .atlas-foot {
@@ -712,7 +748,7 @@ select {
   min-height: 43px;
   padding: 8px 14px;
   border-top: 1px solid var(--night-line);
-  color: #dec5ab;
+  color: var(--night-muted);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
@@ -731,31 +767,23 @@ select {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d9b58d;
+  background: #7f6843;
 }
 .legend .legend-topic {
-  width: 11px;
-  height: 11px;
-  border-radius: 0;
-  clip-path: polygon(
-    50% 0,
-    64% 35%,
-    100% 50%,
-    64% 64%,
-    50% 100%,
-    35% 64%,
-    0 50%,
-    35% 35%
-  );
+  width: 10px;
+  height: 10px;
+  border: 1px solid #795234;
+  background: #a96451;
 }
 .legend .legend-question {
   width: 6px;
   height: 6px;
   border-radius: 0;
   transform: rotate(45deg);
+  background: #985848;
 }
 .legend .legend-memory {
-  border: 1px solid #d9b58d;
+  border: 1px solid #7f6843;
   background: transparent;
 }
 .timeline {
@@ -778,11 +806,11 @@ select {
   color: var(--starlight);
 }
 .timeline-row:hover {
-  background: #ffffff12;
+  background: #b6a37c23;
 }
 .timeline-row time {
   font-size: 0.84rem;
-  color: #dac0a6;
+  color: var(--night-muted);
 }
 .timeline-row strong {
   font-weight: 550;
@@ -795,8 +823,8 @@ select {
   padding: 14px 16px;
   overflow: auto;
   border-left: 1px solid var(--night-line);
-  background: linear-gradient(145deg, #25222c, #1b1c22);
-  scrollbar-color: #8d7390 #191927;
+  background: #efe5cd;
+  scrollbar-color: #9f9273 #eee3c9;
 }
 .model-review {
   padding: 19px 0;
@@ -932,22 +960,15 @@ select {
 }
 .topic-row:hover,
 .topic-row[aria-pressed='true'] {
-  background: #ae88db20;
+  background: #a68f6326;
 }
 .topic-dot {
-  width: 14px;
-  height: 14px;
-  background: color-mix(in srgb, var(--topic) 53%, #ffe0a8);
-  clip-path: polygon(
-    50% 0,
-    64% 35%,
-    100% 50%,
-    64% 64%,
-    50% 100%,
-    35% 64%,
-    0 50%,
-    35% 35%
-  );
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 1px solid #886e4c;
+  background: color-mix(in srgb, var(--topic) 78%, #f6dfac);
 }
 .topic-row strong {
   font-size: 0.95rem;
@@ -972,7 +993,7 @@ select {
 }
 .index-detail h4 {
   margin-bottom: 4px;
-  color: #f0cda2;
+  color: #664b29;
   font-size: 0.9rem;
 }
 .index-detail .button {
@@ -982,17 +1003,17 @@ select {
   font-size: 0.8rem;
 }
 .index-detail .quiet {
-  background: #2d2842;
+  background: #f8eed7;
   border-color: var(--night-line);
   color: var(--night-text);
 }
 .index-detail .quiet:hover {
-  background: #403656;
-  border-color: #dcb67b88;
+  background: #e6d8b5;
+  border-color: #a18c61;
 }
 .index-detail .text-button,
 .index-detail .text-button:hover {
-  color: #efcfa5;
+  color: #725027;
 }
 .node-type {
   color: var(--night-muted);
@@ -1022,7 +1043,7 @@ select {
   text-align: left;
 }
 .source-row:hover {
-  background: #b193dd22;
+  background: #a68f6326;
 }
 .source-row strong {
   font-size: 0.87rem;
@@ -1047,7 +1068,7 @@ select {
 }
 .atlas-index .edit-form input {
   color: var(--night-text);
-  background: #26262d;
+  background: #fcf2dc;
   border-color: var(--night-line);
 }
 
@@ -1549,7 +1570,7 @@ hr {
     display: none;
   }
   .atlas-stage {
-    --plot-height: clamp(270px, 70vw, 419px);
+    --plot-height: clamp(310px, 94vw, 473px);
     padding-bottom: 27px;
   }
   .demo-film {
@@ -1579,12 +1600,6 @@ hr {
   }
   .graph {
     touch-action: pan-y;
-  }
-  .graph .label-topic {
-    font-size: 23px;
-  }
-  .graph .label-minor {
-    display: none;
   }
   .atlas-index {
     max-height: min(410px, 68vh);
