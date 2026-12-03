@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "npm --prefix december run build",
     "test": "node --test"
   },
   "engines": {

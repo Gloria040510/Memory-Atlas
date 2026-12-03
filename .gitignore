@@ -1,4 +1,5 @@
 node_modules/
+/dist/december/
 *.tar
 *.tar.gz
 *.tgz

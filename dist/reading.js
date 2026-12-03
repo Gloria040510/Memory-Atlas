@@ -69,6 +69,11 @@ export function mountReading(api) {
     const sessions = new Map(api.active().sessions.map((session) => [session.id, session]));
     const rows = currentClips().filter((clip) => sessions.has(clip.sessionId));
     clipList.replaceChildren();
+    if (rows.length && api.isPersonal()) {
+      const letter = element('a', '写进十二月来信', 'button quiet clips-letter');
+      letter.href = 'december/#archive';
+      clipList.append(letter);
+    }
     for (const clip of rows) {
       const { card, actions } = entry(clip.text, sessions.get(clip.sessionId), clipsDialog, '回到原文');
       actions.append(action('移除摘句', async () => {

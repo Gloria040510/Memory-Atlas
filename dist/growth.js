@@ -404,7 +404,7 @@ export function mountGrowth(api) {
       })
       .join('\n');
     svg.prepend(style);
-    const backdrop = svg.querySelector('.winter-tree-image');
+    const backdrop = svg.querySelector('.winter-hall-image');
     if (backdrop) {
       try {
         const response = await fetch(backdrop.getAttribute('href'));

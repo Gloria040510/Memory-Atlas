@@ -1,4 +1,4 @@
-import { treePositions, treeLabels, letterFrame, treeArtwork, winterAtmosphere } from './tree-scene.js';
+import { treePositions, treeLabels, letterFrame, treeArtwork, treeGrip, treeTransform, winterHall, winterAtmosphere } from './tree-scene.js';
 import { typeLabels } from './analysis.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
@@ -46,12 +46,21 @@ export class AtlasGraph {
     this.zoom = 1;
     this.x = 0;
     this.y = 0;
+    this.yaw = 0;
     this.nodeElements = new Map();
     this.edgeElements = [];
     this.frame = letterFrame(svg, star);
+    this.hall = winterHall(svg);
     this.illustration = treeArtwork(svg, star);
+    this.grip = treeGrip(svg);
     this.atmosphere = winterAtmosphere(svg);
     this.motionControl = element.closest('.plot')?.querySelector('[data-motion-toggle]');
+    const rotateControl = element.closest('.plot')?.querySelector('[data-rotate-toggle]');
+    rotateControl?.addEventListener('click', () => {
+      const rotating = element.classList.toggle('rotate-mode');
+      rotateControl.setAttribute('aria-pressed', String(rotating));
+      rotateControl.title = rotating ? '返回拖动模式' : '旋转模式';
+    });
     this.motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
     this.setMotion(!this.motionPreference.matches);
     this.motionPreference.addEventListener?.('change', () => this.setMotion(!this.motionPreference.matches));
@@ -70,20 +79,24 @@ export class AtlasGraph {
       { passive: false },
     );
     element.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || event.target.closest('.node')) return;
-      this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (event.button !== 0 || this.drag || event.target !== this.grip) return;
+      this.drag = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        rotate: event.shiftKey || element.classList.contains('rotate-mode'),
+      };
       element.setPointerCapture(event.pointerId);
       element.classList.add('panning');
     });
     element.addEventListener('pointermove', (event) => {
-      if (!this.drag) {
-        if (this.motion && event.pointerType === 'mouse') this.shiftSnow(event);
-        return;
+      if (event.pointerId !== this.drag?.id) return;
+      const scale = element.getScreenCTM?.()?.a || 1;
+      const dx = (event.clientX - this.drag.x) / scale;
+      const dy = (event.clientY - this.drag.y) / scale;
+      if (this.drag.rotate) this.yaw = Math.max(-51, Math.min(51, this.yaw + dx * 0.36));
+      else {
+        this.x = Math.max(-285, Math.min(285, this.x + dx));
+        this.y = Math.max(-175, Math.min(175, this.y + dy));
       }
-      if (event.pointerId !== this.drag.id) return;
-      const scale = element.getScreenCTM()?.a || 1;
-      this.x += (event.clientX - this.drag.x) / scale;
-      this.y += (event.clientY - this.drag.y) / scale;
       this.drag.x = event.clientX;
       this.drag.y = event.clientY;
       this.transform();
@@ -96,13 +109,11 @@ export class AtlasGraph {
     element.addEventListener('pointerup', finish.bind(this));
     element.addEventListener('pointercancel', finish.bind(this));
     element.addEventListener('lostpointercapture', finish.bind(this));
-    element.addEventListener('pointerleave', () => this.atmosphere.removeAttribute('transform'));
   }
 
   setMotion(enabled) {
     this.motion = enabled && !this.motionPreference.matches;
     this.element.classList.toggle('motion-paused', !this.motion);
-    if (!this.motion) this.atmosphere.removeAttribute('transform');
     if (!this.motionControl) return;
     this.motionControl.disabled = this.motionPreference.matches;
     this.motionControl.setAttribute('aria-pressed', String(this.motion));
@@ -110,25 +121,14 @@ export class AtlasGraph {
     this.motionControl.querySelector('use').setAttribute('href', this.motion ? '#i-pause' : '#i-play');
   }
 
-  shiftSnow(event) {
-    const rect = this.element.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
-    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 11;
-    this.atmosphere.setAttribute('transform', `translate(${x} ${y})`);
-  }
-
   transform() {
-    this.layer?.setAttribute(
-      'transform',
-      'translate(' +
-        (this.x + 450) +
-        ' ' +
-        (this.y + 257) +
-        ') scale(' +
-        this.zoom +
-        ') translate(-450 -257)',
-    );
+    const [a, b, c, d, e, f] = treeTransform(this.x, this.y, this.zoom, this.yaw);
+    this.layer?.setAttribute('transform', `matrix(${a} ${b} ${c} ${d} ${e} ${f})`);
+    for (const { leader, point, label, radius } of this.captions ?? []) {
+      const x = a * point.x + c * point.y + e + label.direction * (radius + 4) * a;
+      const y = b * point.x + d * point.y + f;
+      leader.setAttribute('d', `M${x} ${y} L${label.x - label.direction * 22} ${label.y} H${label.x - label.direction * 8}`);
+    }
   }
 
   moveZoom(action) {
@@ -136,6 +136,7 @@ export class AtlasGraph {
       this.zoom = 1;
       this.x = 0;
       this.y = 0;
+      this.yaw = 0;
     } else
       this.zoom = Math.max(
         0.68,
@@ -148,6 +149,7 @@ export class AtlasGraph {
     this.tooltip.hidden = true;
     this.nodeElements.clear();
     this.edgeElements = [];
+    this.captions = [];
     this.selected = selected;
     if (reset) this.moveZoom('reset');
     this.data = [nodes, edges, themes];
@@ -156,12 +158,10 @@ export class AtlasGraph {
     this.element.classList.toggle('tree-compact', this.compact.matches);
     this.element.classList.toggle('tree-empty', nodes.length === 0);
     this.element.setAttribute('viewBox', this.compact.matches ? '115 2 670 512' : '0 0 900 514');
-    this.layer = svg('g');
-    this.layer.append(this.illustration);
-    const camera = svg('g', { class: 'winter-camera' });
-    camera.append(this.layer);
-    this.element.replaceChildren(camera, this.atmosphere, this.frame);
-    this.transform();
+    this.layer = svg('g', { class: 'tree-layer' });
+    this.layer.append(this.illustration, this.grip);
+    const captions = svg('g', { class: 'tree-captions', 'aria-hidden': 'true' });
+    this.element.replaceChildren(this.hall, this.layer, this.atmosphere, this.frame, captions);
     const byId = new Map(nodes.map((node) => [node.id, node]));
     for (const edge of edges) {
       const a = points.get(edge.from),
@@ -221,27 +221,26 @@ export class AtlasGraph {
       item.append(
         svg('circle', { r: topic ? radius + 8 : 11, fill: 'transparent' }),
       );
+      let caption;
       if (topic) {
         const label = labels.get(node.id);
         if (label) {
-          const dx = label.x - point.x;
-          const dy = label.y - point.y;
           const direction = label.direction;
-          const elbow = dx - direction * 22;
-          item.append(svg('path', {
-            class: 'topic-leader',
-            d: `M${direction * (radius + 4)} 0 L${elbow} ${dy} H${dx - direction * 8}`,
-          }));
+          const leader = svg('path', { class: 'topic-leader' });
           const name = svg('text', {
             class: 'node-label label-topic',
             'text-anchor': direction < 0 ? 'end' : 'start',
-            x: dx,
-            y: dy + (label.lines.length === 1 ? 5 : -6),
+            x: label.x,
+            y: label.y + (label.lines.length === 1 ? 5 : -6),
           });
           label.lines.forEach((line, index) => {
-            name.append(svg('tspan', { x: dx, dy: index === 0 ? 0 : 18 }, line));
+            name.append(svg('tspan', { x: label.x, dy: index === 0 ? 0 : 18 }, line));
           });
-          item.append(name);
+          name.addEventListener('click', () => this.onSelect(node.id));
+          caption = svg('g');
+          caption.append(leader, name);
+          captions.append(caption);
+          this.captions.push({ leader, point, label, radius });
         }
         item.append(
           svg('circle', { r: radius + 5, class: 'node-halo' }),
@@ -306,9 +305,10 @@ export class AtlasGraph {
       });
       item.addEventListener('focus', () => this.highlight(node.id));
       item.addEventListener('blur', () => this.highlight(null));
-      this.nodeElements.set(node.id, { item, node });
+      this.nodeElements.set(node.id, { item, node, caption });
       this.layer.append(item);
     }
+    this.transform();
     this.highlight(null);
     return byId;
   }
@@ -327,15 +327,11 @@ export class AtlasGraph {
       shape.classList.toggle('edge-muted', Boolean(id && !current));
       shape.classList.toggle('edge-active', current);
     }
-    for (const [key, { item, node }] of this.nodeElements) {
-      item.classList.toggle(
-        'node-muted',
-        Boolean(
-          id &&
-            !nearby.has(key) &&
-            !(source?.type === 'topic' && node.topics.includes(id)),
-        ),
-      );
+    for (const [key, { item, node, caption }] of this.nodeElements) {
+      const muted = Boolean(id && !nearby.has(key) && !(source?.type === 'topic' && node.topics.includes(id)));
+      item.classList.toggle('node-muted', muted);
+      caption?.classList.toggle('node-muted', muted);
+      caption?.classList.toggle('node-selected', key === this.selected);
       item.classList.toggle('node-selected', key === this.selected);
     }
   }

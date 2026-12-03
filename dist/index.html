@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#111215" />
+    <meta name="theme-color" content="#0a120f" />
     <meta
       name="description"
       content="把 ChatGPT 对话按主题整理成星图，随时回看原文。"
@@ -76,6 +76,13 @@
           d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2v14"
         />
       </symbol>
+      <symbol id="i-letter" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24">
+        <path d="M19 9a7.5 7.5 0 1 0 .1 5.5M19 4v5h-5" />
+      </symbol>
     </svg>
     <header class="site-header" id="top">
       <div class="header-content">
@@ -89,6 +96,7 @@
             >星图</a
           >
           <a href="#review" class="nav-link">回望</a>
+          <a href="december/" class="nav-link december-link"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>十二月来信</a>
           <a href="#study" class="nav-link">温习</a>
           <button class="nav-link" type="button" id="open-clips">摘句</button>
           <button class="nav-link" type="button" id="open-questions">旧问</button>
@@ -190,6 +198,9 @@
                     <button type="button" class="motion-toggle" data-motion-toggle aria-label="星图动效" aria-pressed="true" title="暂停动效">
                       <svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
                     </button>
+                    <button type="button" class="motion-toggle" data-rotate-toggle aria-label="旋转圣诞树" aria-pressed="false" title="旋转模式">
+                      <svg class="icon" aria-hidden="true"><use href="#i-rotate" /></svg>
+                    </button>
                     <div class="zoom-controls">
                       <button
                         type="button"
@@ -263,6 +274,7 @@
             <button type="button" class="button quiet" id="export-review">
               导出回顾
             </button>
+            <a class="button quiet review-letter" href="december/#compose"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>写十二月来信</a>
           </div>
         </header>
         <div id="review-content"></div>

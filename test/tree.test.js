@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { treePositions, treeLabels } from '../dist/tree-scene.js';
+import { treePositions, treeLabels, treeTransform } from '../dist/tree-scene.js';
+
+test('rotation and zoom preserve the tree pivot before translation', () => {
+  assert.deepEqual(treeTransform(0, 0, 1, 0), [1, 0, 0, 1, 0, 0]);
+  const [a, b, c, d, e, f] = treeTransform(35, -20, 1.22, 36);
+  assert.ok(Math.abs(a * 450 + c * 257 + e - 485) < 1e-9);
+  assert.ok(Math.abs(b * 450 + d * 257 + f - 237) < 1e-9);
+  assert.ok(a < d && b > 0 && c > 0);
+});
 
 test('the Christmas tree gives every visible node a stable spot at full density', () => {
   const themes = Array.from({ length: 18 }, (_, index) => ({
