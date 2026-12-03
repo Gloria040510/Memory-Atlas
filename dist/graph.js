@@ -82,10 +82,8 @@ export class AtlasGraph {
     this.setMotion(!this.motionPreference.matches);
     this.motionPreference.addEventListener?.('change', () => this.setMotion(!this.motionPreference.matches));
     this.motionControl?.addEventListener('click', () => this.setMotion(!this.motion));
-    this.compact = matchMedia('(max-width: 740px)');
-    this.compact.addEventListener?.('change', () => {
-      if (this.data) this.render(...this.data, this.selected, true);
-    });
+    this.viewport = new ResizeObserver(([entry]) => this.frameScene(entry.contentRect));
+    this.viewport.observe(element.parentElement);
     element.addEventListener(
       'wheel',
       (event) => {
@@ -145,8 +143,21 @@ export class AtlasGraph {
     }
   }
 
+  frameScene({ width, height }) {
+    if (!width || !height) return;
+    const ratio = width / height;
+    const h = Math.max(482, 382 / ratio), w = h * ratio;
+    this.element.setAttribute('viewBox', `${450 - w / 2} ${265 - h / 2} ${w} ${h}`);
+    this.element.classList.toggle('tree-compact', w < 860);
+    const sceneryScale = Math.max(1, w / 900, h / 494);
+    const framing = `translate(450 265) scale(${sceneryScale}) translate(-450 -265)`;
+    this.hall.setAttribute('transform', framing);
+    this.atmosphere.setAttribute('transform', framing);
+  }
+
   setMotion(enabled) {
     this.motion = enabled && !this.motionPreference.matches;
+    document.body.classList.toggle('world-paused', !this.motion);
     this.element.classList.toggle('motion-paused', !this.motion);
     this.volume.animate(this.motion && this.visible !== false);
     if (!this.motionControl) return;
@@ -214,9 +225,7 @@ export class AtlasGraph {
     this.data = [nodes, edges, themes];
     const points = treePositions(nodes, themes);
     const labels = treeLabels(nodes, points);
-    this.element.classList.toggle('tree-compact', this.compact.matches);
     this.element.classList.toggle('tree-empty', nodes.length === 0);
-    this.element.setAttribute('viewBox', this.compact.matches ? '115 2 670 512' : '0 0 900 514');
     this.layer = svg('g', { class: 'tree-layer' });
     this.layer.append(this.illustration, this.topper, this.grip, this.materials);
     const captions = svg('g', { class: 'tree-captions', 'aria-hidden': 'true' });
@@ -249,7 +258,7 @@ export class AtlasGraph {
       const memory = node.type === 'memory';
       const question = node.type === 'question' || node.type === 'loop';
       const radius = topic
-        ? 8.5 + Math.min(3.5, node.refs.length * 0.5)
+        ? 5.8 + Math.min(1.7, node.refs.length * 0.22)
         : memory ? 3.2 : question ? 4.2 : 4.4 + Math.min(1.8, node.weight * 0.28);
       const item = svg('g', {
         transform: 'translate(' + point.x + ' ' + point.y + ')',

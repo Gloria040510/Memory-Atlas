@@ -131,42 +131,6 @@ export function letterFrame(svg, star) {
   return frame;
 }
 
-function hallLights(svg) {
-  const lights = svg('g', { class: 'winter-hall-lights' });
-  const candle = svg('radialGradient', { id: 'atlas-candle-glow' });
-  const reflection = svg('radialGradient', { id: 'atlas-candle-reflection' });
-  const moon = svg('radialGradient', { id: 'atlas-moon-air' });
-  for (const [gradient, color, stops] of [
-    [candle, '#f5a34a', [['0%', 0.7], ['24%', 0.37], ['62%', 0.09], ['100%', 0]]],
-    [reflection, '#eaa34d', [['0%', 0.25], ['30%', 0.14], ['100%', 0]]],
-    [moon, '#749bc9', [['0%', 0.22], ['32%', 0.14], ['100%', 0]]],
-  ]) {
-    for (const [offset, opacity] of stops)
-      gradient.append(svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }));
-  }
-  lights.append(candle, reflection, moon);
-  lights.append(svg('ellipse', {
-    class: 'winter-moon-air', cx: 581, cy: 113, rx: 65, ry: 42, fill: 'url(#atlas-moon-air)',
-  }));
-
-  // The larger glows sit over the foreground sconces in the palace plate.
-  for (const [index, [x, y, size, floorY]] of [
-    [20, 58, 15], [68, 300, 37, 438], [142, 325, 19, 409],
-    [760, 325, 19, 410], [828, 300, 38, 440], [884, 57, 14],
-  ].entries()) {
-    const timing = `--flame-speed:${2.3 + index * 0.49}s;--flame-delay:-${index * 1.17 + 0.7}s`;
-    lights.append(svg('ellipse', {
-      class: 'winter-candle-aura', cx: x, cy: y + 2, rx: size, ry: size * 1.2,
-      fill: 'url(#atlas-candle-glow)', style: timing,
-    }));
-    if (floorY) lights.append(svg('ellipse', {
-      class: 'winter-candle-reflection', cx: x, cy: floorY, rx: size * 0.55, ry: size * 1.48,
-      fill: 'url(#atlas-candle-reflection)', style: timing,
-    }));
-  }
-  return lights;
-}
-
 export function winterHall(svg) {
   const hall = svg('g', { class: 'winter-hall', 'aria-hidden': 'true', 'clip-path': 'url(#atlas-hall-crop)' });
   const crop = svg('clipPath', { id: 'atlas-hall-crop' });
@@ -179,11 +143,10 @@ export function winterHall(svg) {
     shade,
     svg('rect', { width: 900, height: 514, fill: '#080d1b' }),
     svg('image', {
-      class: 'winter-hall-image', href: 'media/december-grand-hall.webp',
-      y: -42, width: 900, height: 556, preserveAspectRatio: 'none',
+      class: 'winter-hall-image', href: 'media/december-solstice.webp',
+      y: 0, width: 900, height: 514, preserveAspectRatio: 'none',
     }),
     svg('rect', { width: 900, height: 514, fill: 'url(#atlas-hall-shade)' }),
-    hallLights(svg),
   );
   for (let index = 0; index < 72; index++) {
     hall.append(svg('circle', {
@@ -241,7 +204,7 @@ export function treeArtwork(svg) {
 
 export function treeTopper(svg, star) {
   const topper = svg('g', { class: 'tree-topper', 'aria-hidden': 'true' });
-  topper.append(svg('circle', { r: 25 }), star(21, 'tree-star'), star(8, 'tree-star-center'));
+  topper.append(svg('circle', { r: 17 }), star(14, 'tree-star'), star(4.5, 'tree-star-center'));
   return topper;
 }
 

@@ -84,6 +84,7 @@ export class DecemberScene implements InstallationScene {
   private still = 0;
   private breath = 1;
   private clock = 0;
+  private skyMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private fps = 60;
   private qualityTime = 0;
   private count = total;
@@ -113,7 +114,7 @@ export class DecemberScene implements InstallationScene {
   private externalPaint?: () => void;
 
   constructor(host: HTMLDivElement, palaceUrl: string) {
-    this.renderer = new T.WebGLRenderer({ alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    this.renderer = new T.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(this.renderer.domElement);
@@ -125,7 +126,7 @@ export class DecemberScene implements InstallationScene {
       vertexShader: backdropVertex, fragmentShader: backdropFragment, depthWrite: false, depthTest: false,
       uniforms: {
         base: { value: new T.Color() }, aura: { value: new T.Color() }, focalPoint: { value: new T.Vector2(.5, .46) },
-        palace: { value: null }, artAspect: { value: 0 }, viewportAspect: { value: 1 }, artStrength: { value: 0 },
+        palace: { value: null }, artAspect: { value: 0 }, viewportAspect: { value: 1 }, artStrength: { value: 0 }, skyTime: { value: 0 },
       },
     }));
     this.backdrop.frustumCulled = false;
@@ -315,7 +316,8 @@ export class DecemberScene implements InstallationScene {
     this.camera.updateProjectionMatrix();
     this.backdrop.material.uniforms.focalPoint.value.set(.5, .52 - yShift / this.height);
     this.backdrop.material.uniforms.viewportAspect.value = this.camera.aspect;
-    this.backdrop.material.uniforms.artStrength.value = intro ? .94 : .44;
+    this.backdrop.visible = !intro;
+    this.backdrop.material.uniforms.artStrength.value = .96;
     this.dirty = true;
   }
 
@@ -448,6 +450,7 @@ export class DecemberScene implements InstallationScene {
     const end = this.stage === 'ending';
     this.still = adjust(this.still, end ? 1 : 0, dt, end ? .87 : 2);
     this.clock += dt * (1 - this.still);
+    this.backdrop.material.uniforms.skyTime.value = this.skyMotion.matches ? 0 : this.clock;
     this.camera.position.x = .13 + Math.sin(this.clock * .13) * .29;
     this.camera.position.y = .02 + Math.sin(this.clock * .11) * .095;
     this.camera.lookAt(0, .04, 0);

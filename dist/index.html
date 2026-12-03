@@ -7,17 +7,20 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#080d17" />
+    <meta name="theme-color" content="#191914" />
     <meta
       name="description"
       content="把 ChatGPT 对话按主题整理成星图，随时回看原文。"
     />
     <title>回声档案 · Memory Atlas</title>
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="solstice.css" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
+    <div class="solstice-world" aria-hidden="true"></div>
+    <audio id="winter-score" preload="none" src="media/solstice-nocturne.mp3"></audio>
     <svg
       class="icon-library"
       xmlns="http://www.w3.org/2000/svg"
@@ -99,6 +102,9 @@
           <button class="nav-link" type="button" id="open-questions">旧问</button>
         </nav>
         <div class="header-actions">
+          <button type="button" id="score-toggle" class="privacy-link" title="播放配乐《冬至夜曲》" aria-label="播放配乐《冬至夜曲》" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/></svg>
+          </button>
           <button
             type="button"
             class="privacy-link"

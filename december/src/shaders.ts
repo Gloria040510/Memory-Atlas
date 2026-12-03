@@ -108,7 +108,7 @@ export const backdropFragment = /* glsl */ `
   uniform vec3 base, aura;
   uniform vec2 focalPoint;
   uniform sampler2D palace;
-  uniform float artAspect, viewportAspect, artStrength;
+  uniform float artAspect, viewportAspect, artStrength, skyTime;
   varying vec2 vUv;
   void main() {
     vec2 distanceToTree = (vUv - focalPoint) / vec2(.39, .46);
@@ -117,10 +117,13 @@ export const backdropFragment = /* glsl */ `
     float ground = exp(-dot(pool, pool) * 1.9);
     vec3 backdrop = mix(base, aura, halo * .77 + ground * .19);
     if (artAspect > 0.) {
-      // Cover the canvas without moving or animating the illustration.
       vec2 fit = min(vec2(viewportAspect / artAspect, artAspect / viewportAspect), 1.);
       vec2 artUv = (vUv - .5) * fit + .5;
       vec3 illustration = texture2D(palace, artUv).rgb;
+      vec2 nearCandle = (artUv - vec2(.11, .20)) / vec2(.15, .18);
+      vec2 steps = (artUv - vec2(.92, .35)) / vec2(.1, .14);
+      float glow = exp(-dot(nearCandle, nearCandle)) + exp(-dot(steps, steps));
+      illustration *= 1. + glow * (.10 * sin(skyTime * 1.3) + .04 * sin(skyTime * 3.7));
       backdrop = mix(backdrop, illustration * .86, artStrength);
     }
     gl_FragColor = vec4(backdrop, 1.);

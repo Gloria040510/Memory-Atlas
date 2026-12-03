@@ -4,7 +4,8 @@ import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '@fontsource-variable/inter';
 import './style.css';
-import palaceUrl from './illustrations/winter-palace.webp';
+import palaceUrl from '../../dist/media/december-solstice.webp';
+import '../../dist/solstice.css';
 import letterUrl from './illustrations/sealed-letter.webp';
 import guideUrl from './illustrations/gesture-guide.webp';
 import { PerformanceAudio } from './audio';
@@ -489,6 +490,7 @@ function App() {
   }
 
   return <main ref={view} lang={language} data-theme={theme} className={`app ${isIntro ? 'intro' : 'performance'} ${cinematic ? 'cinematic' : ''} ${isEnd ? 'ending' : ''}`}>
+    {isIntro && <div className="solstice-world" aria-hidden="true"/>}
     <header className="topbar ui">
       <div className="atlas-brand">
         <a href="../#atlas" className="wordmark"><span className="brand-mark"><Icon name="star" size={19}/></span><span className="wordmark-name">{language === 'en' ? 'Memory Atlas' : '回声档案'}</span></a>
@@ -516,7 +518,6 @@ function App() {
         </div>
     </div>}
     <div className={`stage-region lens-${lens}`}>
-      {isIntro && <img className="hall-backdrop" src={palaceUrl} width="1122" height="1402" alt="" fetchPriority="high"/>}
       <div className="art" ref={art} />
       {isIntro && <div className="hall-mount">
         <span className="hall-trim" aria-hidden="true"/>

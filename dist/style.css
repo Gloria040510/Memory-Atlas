@@ -16,9 +16,9 @@
 
 :root {
   color-scheme: dark;
-  --page: #080d17;
-  --card: #111928;
-  --raised: #202c40;
+  --page: #151512;
+  --card: #25231e;
+  --raised: #363229;
   --ink: #f1eadd;
   --muted: #b6ad9d;
   --line: #e2c69a30;
@@ -366,7 +366,7 @@ button.nav-link {
   padding: 12px 15px;
   justify-content: space-between;
   border-bottom: 1px solid var(--night-line);
-  background: #101828;
+  background: #23221e;
 }
 .toolbar-start,
 .tools {
@@ -478,7 +478,7 @@ select {
   color: var(--starlight);
 }
 .view-control button[aria-pressed='true'] {
-  background: #26344a;
+  background: #39362b;
   color: #fff3d9;
 }
 
@@ -793,7 +793,7 @@ select {
   fill: none;
   stroke: #cfac70;
   stroke-width: 0.9;
-  opacity: 0.52;
+  opacity: 0.32;
   pointer-events: none;
 }
 .graph .label-topic {
@@ -801,7 +801,7 @@ select {
   stroke: #12221a;
   stroke-width: 2px;
   paint-order: stroke;
-  font: 560 16px var(--serif);
+  font: 500 12px var(--serif);
 }
 .graph .node:focus-visible {
   outline: 0;
@@ -850,12 +850,12 @@ select {
   min-height: 36px;
   border: 1px solid #b9975e9c;
   border-radius: 4px;
-  background: #141e31eb;
+  background: #211f1beb;
   color: #f1d4a4;
   font-size: 0.875rem;
 }
 .plot-actions button:hover:enabled {
-  background: #293751;
+  background: #494034;
   border-color: #e4ba76;
 }
 .motion-toggle {
@@ -877,7 +877,7 @@ select {
   padding: 8px 11px;
   border: 1px solid #b78b64;
   border-radius: 5px;
-  background: #1b2940;
+  background: #28251d;
   color: #fff0d4;
   box-shadow: 0 6px 18px #09111f80;
   pointer-events: none;
@@ -985,8 +985,8 @@ select {
   padding: 14px 16px;
   overflow: auto;
   border-left: 1px solid var(--night-line);
-  background: linear-gradient(172deg, #141e30, #101827 55%, #0d1524);
-  scrollbar-color: #796747 #101828;
+  background: linear-gradient(172deg, #2e2b24, #101827 55%, #1c1b17);
+  scrollbar-color: #796747 #23221e;
 }
 .model-review {
   padding: 19px 0;
@@ -1429,12 +1429,12 @@ dialog::backdrop {
   padding: 18px 10px;
   border: 1px dashed var(--strong-line);
   border-radius: 5px;
-  background: #282630;
+  background: #332e26;
   cursor: pointer;
 }
 .drop-zone:hover,
 .drop-zone.dragging {
-  background: #38313b;
+  background: #433a2e;
 }
 .drop-zone:focus-within {
   outline: 2px solid #c6a677;
@@ -1490,7 +1490,7 @@ textarea,
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 7px 9px;
-  background: #16171b;
+  background: #1b1a17;
 }
 .dialog-actions,
 .row-actions {
@@ -1597,7 +1597,7 @@ textarea,
 }
 .source-tools {
   margin-top: 13px;
-  background: #222229;
+  background: #2b2822;
   padding: 12px;
 }
 .source-tools h3 {
@@ -1854,6 +1854,78 @@ hr {
     padding-inline: 15px;
   }
 }
+/* The map opens as a full-width scene, with its catalogue below the floor. */
+.atlas-stage:has([data-view="map"][aria-pressed="true"]) {
+  --scene-inset: clamp(16px, 3vw, 62px);
+  padding: 0;
+  background: #1b1a16;
+}
+#atlas:has([data-view="map"][aria-pressed="true"]) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: max-content minmax(0, 1fr);
+  background: #101827;
+}
+#atlas:has(#graph:not([hidden])) .atlas-panel { display: contents; }
+#atlas:has(#graph:not([hidden])) .workspace-heading {
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(12px, 1.5vw, 24px);
+  margin: 0;
+  padding: 12px 0 12px var(--scene-inset);
+}
+#atlas:has(#graph:not([hidden])) .workspace-heading h1 {
+  font-size: clamp(1.45rem, 2vw, 2.15rem);
+}
+#atlas:has(#graph:not([hidden])) .toolbar {
+  border: 0;
+  background: transparent;
+  padding-inline: var(--scene-inset);
+}
+#atlas:has(#graph:not([hidden])) .atlas-grid {
+  position: relative;
+  grid-column: 1 / -1;
+  display: block;
+  --plot-fit: max(400px, calc(100svh - 144px));
+}
+#atlas:has(#graph:not([hidden])) .letter-frame { display: none; }
+#atlas:has(#graph:not([hidden])) .atlas-foot,
+#atlas:has(#graph:not([hidden])) .atlas-index {
+  padding-inline: var(--scene-inset);
+}
+#atlas:has(#graph:not([hidden])) .atlas-index {
+  max-height: none;
+  border: 0;
+  background: #23211d;
+}
+#atlas:has(#graph:not([hidden])) #topics:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 0 24px;
+}
+@media (min-width: 741px) {
+  #atlas:has(#graph:not([hidden])) .atlas-index:has(#index-detail:not([hidden])) {
+    position: absolute;
+    right: var(--scene-inset);
+    bottom: 105px;
+    width: clamp(240px, 20vw, 320px);
+    max-height: min(530px, 62svh);
+    padding: 12px 17px;
+    border: 1px solid #c3a57b59;
+    border-radius: 8px;
+    background: #211f1bf5;
+  }
+}
+@media (max-width: 1030px) {
+  #atlas:has(#graph:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  #atlas:has(#graph:not([hidden])) .workspace-heading { justify-content: space-between; padding: 10px var(--scene-inset) 0; }
+  #atlas:has(#graph:not([hidden])) .toolbar { padding-block: 8px; }
+  #atlas:has(#graph:not([hidden])) .atlas-grid { --plot-fit: max(380px, calc(100svh - 184px)); }
+}
+@media (max-width: 740px) {
+  #atlas:has(#graph:not([hidden])) .atlas-grid { --plot-fit: clamp(330px, calc(100svh - 226px), 145vw); }
+  #atlas:has(#graph:not([hidden])) #topics:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1862,4 +1934,29 @@ hr {
     animation: none !important;
     transition: none !important;
   }
+}
+
+body { isolation: isolate; background: #191914; }
+.site-header { background: #171713ad; }
+#score-toggle { min-width: 34px; min-height: 36px; justify-content: center; }
+#score-toggle[aria-pressed="true"] { color: #ffe0a4; background: #75674945; border-radius: 50%; }
+.atlas-stage, .atlas-stage:has([data-view="map"][aria-pressed="true"]),
+#atlas:has([data-view="map"][aria-pressed="true"]), .winter-plot::before { background: transparent; }
+.atlas-stage::before { display: none; }
+#atlas:has(.winter-plot) .chart { background: transparent; }
+#atlas:has(.winter-plot) .winter-hall { visibility: hidden; }
+#atlas:has(.winter-plot) .atlas-foot { background: #1b1915b3; }
+#atlas:has(.winter-plot) .atlas-index { background-color: #23211dda; background-image: none; }
+.workspace-heading h1 { text-shadow: 0 2px 18px #000d; }
+#atlas:has(.winter-plot) .workspace-heading, #atlas:has(.winter-plot) .toolbar { background: transparent; }
+#atlas .overview-legend span:not(:first-child) { display: none; }
+.review.page-shell, .study.page-shell {
+  margin-block: clamp(20px, 4vw, 54px);
+  padding: clamp(18px, 3vw, 44px);
+  border: 1px solid #d6be9a30;
+  border-radius: 5px;
+  background: #1c1c18df;
+}
+@media (max-width: 740px) {
+  .review.page-shell, .study.page-shell { padding: 16px 13px; }
 }

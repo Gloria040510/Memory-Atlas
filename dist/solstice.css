@@ -1,0 +1,48 @@
+.solstice-world {
+  --hall-position: 50%;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #171712 url('./media/december-solstice.webp') var(--hall-position) center / cover no-repeat;
+}
+/* Light changes on the masonry. The architecture and the horizon stay still. */
+.solstice-world::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  mask-image: radial-gradient(ellipse at 9% 78%, black, transparent 30%),
+    radial-gradient(ellipse at 94% 67%, black, transparent 28%),
+    radial-gradient(ellipse at 5% 8%, #000b, transparent 19%);
+  animation: solstice-candlelight 5.3s ease-in-out -2s infinite alternate;
+}
+.solstice-world::after {
+  content: '';
+  position: absolute;
+  inset: -42px 0 0;
+  background-image:
+    radial-gradient(circle at 13px 21px, #f2f0e9ad 0 .8px, transparent 1.5px),
+    radial-gradient(circle at 53px 63px, #ffedcc8a 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 36px 49px, #dae3dd99 0 .9px, transparent 1.8px);
+  background-size: 131px 139px, 173px 191px, 211px 157px;
+  mask-image: radial-gradient(ellipse at 50% 47%, black 0, transparent 37%);
+  animation: cloister-snow 13s linear infinite;
+}
+@keyframes solstice-candlelight {
+  0%, 58% { filter: brightness(.88); }
+  23%, 83% { filter: brightness(1.30) saturate(1.08); }
+  42%, 100% { filter: brightness(1.04); }
+}
+@keyframes cloister-snow {
+  0% { transform: translate(-10px, 0); opacity: 0; }
+  20%, 77% { opacity: .7; }
+  100% { transform: translate(10px, 42px); opacity: 0; }
+}
+.world-paused .solstice-world::before, .world-paused .solstice-world::after { animation-play-state: paused; }
+@media (max-aspect-ratio: 3/4) { .solstice-world { --hall-position: 66%; } }
+@media (prefers-reduced-motion: reduce) {
+  .solstice-world::before, .solstice-world::after { animation: none; }
+  .solstice-world::after { opacity: .25; }
+}

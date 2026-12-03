@@ -393,6 +393,7 @@ export function mountGrowth(api) {
     svg.removeAttribute('hidden');
     svg.setAttribute('style', 'width:1200px;height:686px;background:#080d17');
     svg.setAttribute('viewBox', '0 0 900 514');
+    svg.querySelectorAll('.winter-hall, .winter-atmosphere').forEach(layer => layer.removeAttribute('transform'));
     svg.classList.remove('tree-compact');
     svg.classList.add('motion-paused');
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');

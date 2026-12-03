@@ -36,6 +36,7 @@ export class CanvasDecemberScene implements InstallationScene {
   readonly canvas = document.createElement('canvas');
   private readonly ctx: CanvasRenderingContext2D;
   private readonly backdrop = new Image();
+  private skyMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly points = pointCloud();
   private memories: Memory[] = [];
   private animation = 0;
@@ -62,7 +63,7 @@ export class CanvasDecemberScene implements InstallationScene {
   covered = false;
 
   constructor(host: HTMLDivElement, palaceUrl: string) {
-    const ctx = this.canvas.getContext('2d', { alpha: false });
+    const ctx = this.canvas.getContext('2d', { alpha: true });
     if (!ctx) throw new Error('Canvas 2D is unavailable');
     this.ctx = ctx;
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -151,12 +152,22 @@ export class CanvasDecemberScene implements InstallationScene {
     const unit = Math.min(w, h);
     ctx.globalAlpha = 1;
     ctx.fillStyle = p.background;
-    ctx.fillRect(0, 0, w, h);
+    if (intro) ctx.clearRect(0, 0, w, h);
+    else ctx.fillRect(0, 0, w, h);
     const { naturalWidth: iw, naturalHeight: ih } = this.backdrop;
-    if (iw && ih) {
+    if (!intro && iw && ih) {
       const scale = Math.max(w / iw, h / ih);
-      ctx.globalAlpha = intro ? .77 : .65;
+      ctx.globalAlpha = .94;
       ctx.drawImage(this.backdrop, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
+      if (!this.skyMotion.matches) {
+        const x = (w - iw * scale) / 2 + iw * scale * .11;
+        const y = (h - ih * scale) / 2 + ih * scale * .80;
+        const radius = unit * .11;
+        const candle = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        candle.addColorStop(0, '#eaba69'); candle.addColorStop(1, '#eaba6900');
+        ctx.globalAlpha = .10 + .045 * Math.sin(this.time * 1.3);
+        ctx.fillStyle = candle; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      }
       ctx.globalAlpha = 1;
     }
     const glow = ctx.createRadialGradient(tree.x, h * .49, 0, tree.x, h * .49, tree.rise * .72);

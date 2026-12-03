@@ -1,3 +1,4 @@
+import scoreUrl from '../../dist/media/solstice-nocturne.mp3';
 export type AudioFeatures = { bass: number; mid: number; treble: number; rms: number; centroid: number; flux: number; wave: number; bpm: number; trend: number };
 export const silent: AudioFeatures = { bass: 0, mid: 0, treble: 0, rms: 0, centroid: 0, flux: 0, wave: 0, bpm: 0, trend: 0 };
 
@@ -39,47 +40,20 @@ export class PerformanceAudio {
 
   async load(file?: File) {
     await this.ctx.resume();
-    if (file) this.buffer = await this.ctx.decodeAudioData(await file.arrayBuffer());
-    if (this.buffer) this.duration = this.buffer.duration;
-    this.gain.gain.value = file ? .73 : .66;
-  }
-
-  private ambient() {
-    const rate = 22050;
-    const buffer = this.ctx.createBuffer(2, Math.floor(rate * this.duration), rate);
-    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
-    const chords = [[48, 55, 59, 62], [45, 52, 55, 59], [41, 48, 52, 55], [43, 50, 57, 62]];
-    const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
-    const add = (start: number, span: number, midi: number, volume: number, pan: number, bell = false) => {
-      const w = hz(midi) * Math.PI * 2 / rate;
-      const from = Math.round(start * rate), size = Math.min(Math.round(span * rate), left.length - from);
-      const a = Math.sqrt((1 - pan) / 2), b = Math.sqrt((1 + pan) / 2);
-      for (let i = 0; i < size; i++) {
-        const t = i / rate;
-        const shape = bell ? Math.min(1, t * 250) * Math.exp(-t * 1.4) * Math.min(1, (span - t) * 4) : Math.sin(Math.PI * t / span) ** 1.45;
-        const wave = Math.sin(i * w) + (bell ? .37 * Math.sin(i * w * 2.003) + .17 * Math.sin(i * w * 3.97) : .17 * Math.sin(i * w * 2 + Math.sin(t * 4)) + .14 * Math.sin(i * w * 1.003));
-        const sample = wave * shape * volume * Math.min(1, (left.length - from - i) / (rate * 4));
-        left[from + i] += sample * a;
-        right[from + i] += sample * b;
-      }
-    };
-    for (let section = 0; section < 11; section++) {
-      const time = section * 7.5, chord = chords[section % 4];
-      chord.forEach((m, i) => add(time + i * .34, 11.7, m, i === 0 ? .10 : .043, -.46 + i * .30));
-      for (let note = 0; note < 6; note++) {
-        const index = [2, 0, 3, 1, 2, 3][(note + section) % 6];
-        const start = time + .95 + note * .93;
-        const pitch = chord[index] + (note % 3 === 2 ? 24 : 12);
-        add(start, 3.4, pitch, .043 + .011 * Math.sin(note * 13 + section), note % 2 ? .48 : -.48, true);
-        add(start + .38, 2.5, pitch, .012, note % 2 ? -.64 : .64, true);
-      }
+    let encoded: ArrayBuffer;
+    if (file) encoded = await file.arrayBuffer();
+    else {
+      const response = await fetch(scoreUrl);
+      if (!response.ok) throw new Error('The soundtrack could not be loaded.');
+      encoded = await response.arrayBuffer();
     }
-    return buffer;
+    this.buffer = await this.ctx.decodeAudioData(encoded);
+    this.duration = this.buffer.duration;
+    this.gain.gain.value = file ? .73 : .82;
   }
 
   play() {
-    if (this.playing || this.offset >= this.duration) return;
-    this.buffer ??= this.ambient();
+    if (!this.buffer || this.playing || this.offset >= this.duration) return;
     void this.ctx.resume();
     const source = this.ctx.createBufferSource();
     source.buffer = this.buffer;

@@ -375,3 +375,14 @@
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
 }
+
+.app.intro { background: transparent; }
+.app.intro .solstice-world { z-index: -1; }
+.app.intro .stage-region { background: transparent; border: 0; box-shadow: none; }
+.app.intro .hall-mount { box-shadow: none; }
+.app.intro .hall-trim { display: none; }
+.app.intro .topbar { background: #191712ab; }
+.app.intro .entry-heading { text-shadow: 0 2px 15px #100d07, 0 0 32px #100d0790; }
+
+.app[data-theme] { --bg: #1a1a16; --panel: #26251e; --line: #debd883d; --control: #24231cb3; }
+.app.intro .entry-heading { background: radial-gradient(ellipse at 32% 49%, #141510a1, transparent 76%); }

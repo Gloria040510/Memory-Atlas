@@ -159,37 +159,12 @@ function filteredGraph(data) {
       );
     })
     .sort((a, b) => ranked(b) - ranked(a) || a.label.localeCompare(b.label));
-  const limit = 76;
-  let shown = matches.slice(0, limit);
-  if (!phrase && !state.topic) {
-    const topics = shown.filter((node) => node.type === 'topic').slice(0, 12);
-    const allowed = new Set(topics.map((node) => node.id));
-    const perTopic = topics.map((topic) =>
-      matches.filter(
-        (node) => node.type !== 'topic' && node.topics[0] === topic.id,
-      ),
-    );
-    shown = [...topics];
-    for (
-      let index = 0;
-      shown.length < limit && perTopic.some((list) => list[index]);
-      index++
-    ) {
-      for (const list of perTopic)
-        if (list[index] && shown.length < limit) shown.push(list[index]);
-    }
-    if (topics.length === data.themes.length) {
-      const keys = new Set(shown.map((node) => node.id));
-      shown.push(
-        ...matches
-          .filter(
-            (node) =>
-              !keys.has(node.id) && node.topics.every((id) => allowed.has(id)),
-          )
-          .slice(0, limit - shown.length),
-      );
-    }
-  }
+  const overview = !phrase && !state.topic;
+  const limit = overview ? 5 : phrase ? 24 : 14;
+  let shown = overview
+    ? matches.filter(node => node.type === 'topic').slice(0, limit)
+    : matches.slice(0, limit);
+  if (!shown.length) shown = matches.slice(0, limit);
   if (state.selected && !shown.some((node) => node.id === state.selected)) {
     const selected = matches.find((node) => node.id === state.selected);
     if (selected) shown = [...shown.slice(0, limit - 1), selected];
@@ -204,9 +179,32 @@ function filteredGraph(data) {
   };
 }
 
-const graph = new AtlasGraph($('#graph'), $('#graph-tip'), (id) =>
-  selectNode(id, true),
-);
+const score = $('#winter-score'), scoreToggle = $('#score-toggle');
+function reflectPlayback() {
+  const label = score.paused ? '播放配乐《冬至夜曲》' : '暂停配乐《冬至夜曲》';
+  scoreToggle.setAttribute('aria-label', label);
+  scoreToggle.setAttribute('aria-pressed', String(!score.paused));
+  scoreToggle.title = label;
+}
+score.addEventListener('play', reflectPlayback);
+score.addEventListener('pause', reflectPlayback);
+score.addEventListener('ended', reflectPlayback);
+scoreToggle.addEventListener('click', async () => {
+  if (!score.paused) return score.pause();
+  try { await score.play(); }
+  catch { toast('配乐未能播放，请重试。'); }
+});
+const graph = new AtlasGraph($('#graph'), $('#graph-tip'), openMapNode);
+
+function openMapNode(id) {
+  if (!state.search && lastGraph.byId.get(id)?.type === 'topic' && state.topic !== id) {
+    state.topic = state.selected = id;
+    render(false);
+    revealIndex();
+    return;
+  }
+  selectNode(id, true);
+}
 
 function selectNode(id, scroll) {
   state.selected = id;
@@ -467,6 +465,7 @@ function render(reset) {
   $('#timeline').hidden = isMap;
   $('#plot-actions').hidden = !isMap;
   $('#legend').hidden = !isMap;
+  $('#legend').classList.toggle('overview-legend', !state.search.trim() && !state.topic && filter.shown.every(node => node.type === 'topic'));
   $$('[data-view]').forEach((item) =>
     item.setAttribute('aria-pressed', item.dataset.view === state.view),
   );
