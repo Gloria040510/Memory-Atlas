@@ -94,7 +94,7 @@ test('the retrospective prompt example imports as a labeled review with its date
   assert.match(file[0].turns[0].text, /回顾区间：/);
   assert.deepEqual(pasted[0].turns.map(turn => turn.role), ['assistant']);
   assert.equal(file[1].turns[0].text, '含引号 "以及"\n换行。');
-  assert.throws(() => parseInput({ text: fence + 'json\n' + text.slice(0,-4) }), /JSON 格式不完整/);
+  assert.throws(() => parseInput({ text: fence + 'json\n' + text.slice(0,-4) }), /Incomplete JSON/);
 });
 
 test('untrusted HTML is reduced to text without executing or resolving resources', () => {

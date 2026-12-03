@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 import { treePositions, treeLabels, letterFrame, treeArtwork, treeTopper, winterHall, winterAtmosphere } from './tree-scene.js';
 import { TreeVolume, treeProjector, treeTop, restView, treeOutline, ornamentPosition } from './tree-volume.js';
 import { typeLabels } from './analysis.js';
@@ -163,7 +164,7 @@ export class AtlasGraph {
     if (!this.motionControl) return;
     this.motionControl.disabled = this.motionPreference.matches;
     this.motionControl.setAttribute('aria-pressed', String(this.motion));
-    this.motionControl.title = this.motion ? '暂停动效' : '播放动效';
+    this.motionControl.title = this.motion ? copy("Pause animation", '暂停动效') : copy("Play animation", '播放动效');
     this.motionControl.querySelector('use').setAttribute('href', this.motion ? '#i-pause' : '#i-play');
   }
 
@@ -337,7 +338,7 @@ export class AtlasGraph {
           (typeLabels[node.type] ?? node.type) +
           ' · ' +
           node.refs.length +
-          ' 段对话';
+          copy(" conversations", ' 段对话');
         this.tooltip.replaceChildren(title, info);
         this.tooltip.style.left =
           Math.max(

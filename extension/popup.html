@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>回声档案</title>
+  <title>Memory Atlas</title>
   <link rel="stylesheet" href="popup.css">
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <h1>回声档案</h1>
-  <button id="toggle" disabled>请先打开一段 ChatGPT 对话。</button>
+  <h1>Memory Atlas</h1>
+  <button id="toggle" disabled>Open a ChatGPT conversation first.</button>
   <details id="batch">
-    <summary>选择已打开的对话</summary>
+    <summary>Choose open conversations</summary>
     <div id="open-chats"></div>
-    <button id="import-open" disabled>导入所选对话</button>
-    <button id="export-open" class="quiet" disabled>下载所选对话 JSON</button>
+    <button id="import-open" disabled>Import selected chats</button>
+    <button id="export-open" class="quiet" disabled>Download selected chats as JSON</button>
     <p id="batch-status" role="status"></p>
   </details>
   <p id="status" role="status"></p>
-  <a id="atlas" href="https://memory-atlas-journal.sweet-pony-8082.chatgpt.site/" target="_blank" rel="noopener">打开我的档案</a>
-  <button id="flush" class="quiet">重试待同步对话</button>
-  <p class="hint">首次安装后，请刷新 ChatGPT 页面，并在回声档案的实时同步设置中开启接收。</p>
+  <a id="atlas" href="https://memory-atlas-journal.sweet-pony-8082.chatgpt.site/" target="_blank" rel="noopener">Open my archive</a>
+  <button id="flush" class="quiet">Retry queued conversations</button>
+  <p class="hint">After installation, refresh ChatGPT and enable receiving in the archive’s live sync settings.</p>
 </body>
 </html>

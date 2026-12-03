@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 let connection;
 function openStore() {
   connection ??= new Promise((resolve, reject) => {
@@ -40,8 +41,8 @@ export async function writeArchive(data, expected) {
     transaction.onabort = () =>
       reject(
         changed
-          ? new Error('档案刚在另一个标签页更新，请刷新后重试。')
-          : (transaction.error ?? new Error('本地保存失败。')),
+          ? new Error(copy("The archive changed in another tab. Refresh and try again.", '档案刚在另一个标签页更新，请刷新后重试。'))
+          : (transaction.error ?? new Error(copy("Could not save locally.", '本地保存失败。'))),
       );
   });
 }

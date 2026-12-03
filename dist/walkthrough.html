@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,17 +8,18 @@
       content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="theme-color" content="#191914" />
-    <title>从一个问题，到一片星图 · 回声档案</title>
+    <title>From a question to an atlas · Memory Atlas</title>
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="solstice.css" />
     <link rel="stylesheet" href="style.css" />
+    <script type="module" src="static-language.js"></script>
   </head>
   <body>
     <div class="solstice-world" aria-hidden="true"></div>
     <main class="page-shell demo-film">
-      <a class="inline-link film-return" href="./#atlas">回到我的星图</a>
+      <a class="inline-link film-return" href="./#atlas">Back to my atlas</a>
       <div class="film-heading">
-        <h1 id="demo-title">从一个问题，到一片星图</h1>
+        <h1 id="demo-title">From a question to an atlas</h1>
         <time datetime="PT42S">0:42</time>
       </div>
       <video
@@ -31,13 +32,14 @@
         aria-labelledby="demo-title"
       >
         <source src="media/atlas-walkthrough.mp4" type="video/mp4" />
+        <track kind="captions" src="media/atlas-walkthrough.en.vtt" srclang="en" label="English" default />
         <track
           kind="captions"
           src="media/atlas-walkthrough.zh.vtt"
           srclang="zh-CN"
-          label="中文字幕"
+          label="Chinese captions"
         />
-        <a href="media/atlas-walkthrough.mp4">打开完整导入演示</a>
+        <a href="media/atlas-walkthrough.mp4">Open full walkthrough</a>
       </video>
     </main>
   </body>

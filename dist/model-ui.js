@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 import { modelConnection, requestModel } from './model-api.js';
 import { analysisLimit, analysisSignature, analyzeSessions } from './model-analysis.js';
 
@@ -31,7 +32,7 @@ export function mountModelAnalysis(api) {
     try {
       await action(job.signal);
     } catch (error) {
-      status.textContent = job.signal.aborted ? '本次整理已停止。' : error.message;
+      status.textContent = job.signal.aborted ? copy("Analysis stopped.", '本次整理已停止。') : error.message;
     } finally {
       controller = null;
       $('#model-inputs').disabled = false;
@@ -59,14 +60,14 @@ export function mountModelAnalysis(api) {
       const target = connection();
       const selection = api.select(scope.value);
       const { sessions } = selection;
-      if (!sessions.length) throw new Error('请先选择需要整理的对话。');
+      if (!sessions.length) throw new Error(copy("Select conversations to organize first.", '请先选择需要整理的对话。'));
       if (sessions.length > analysisLimit)
-        throw new Error('本次选中的对话过多，请缩小整理范围。');
+        throw new Error(copy("Too many conversations selected. Choose a shorter date range.", '本次选中的对话过多，请缩小整理范围。'));
       pending = { target, selection, signature: analysisSignature(sessions) };
       $('#model-destination').textContent =
-        `本次将使用 ${target.model} 整理选中的 ${sessions.length} 段对话。\n\n` +
-        `对话标题、日期及部分原文将发送至 ${target.origin}。仅保留索引的对话将发送关键词及问题索引。\n\n` +
-        '本次调用费用由对应模型服务商收取。API Key 暂存在本页面，并随请求发送至该服务。';
+        copy(`Organize ${sessions.length} conversations with ${target.model}.\n\n`, `本次将使用 ${target.model} 整理选中的 ${sessions.length} 段对话。\n\n`) +
+        copy(`Titles, dates and excerpts will be sent to ${target.origin}. For index-only chats, only keywords and indexed questions are included.\n\n`, `对话标题、日期及部分原文将发送至 ${target.origin}。仅保留索引的对话将发送关键词及问题索引。\n\n`) +
+        copy("Your provider may charge for this request. The API key stays in this page’s memory and is sent to that service with the request.", '本次调用费用由对应模型服务商收取。API Key 暂存在本页面，并随请求发送至该服务。');
       status.textContent = '';
       showConfirmation(true);
     } catch (error) {
@@ -79,9 +80,9 @@ export function mountModelAnalysis(api) {
     showConfirmation(false);
   });
   $('#model-test').addEventListener('click', () => {
-    run('正在测试模型连接……', async (signal) => {
+    run(copy("Testing connection…", '正在测试模型连接……'), async (signal) => {
       await requestModel(connection(), 'Reply with a short acknowledgment.', 'Connection test.', { signal });
-      status.textContent = '连接成功。本次测试仅发送了测试语句。';
+      status.textContent = copy("Connected. Only a test message was sent.", '连接成功。本次测试仅发送了测试语句。');
     });
   });
 
@@ -90,17 +91,17 @@ export function mountModelAnalysis(api) {
     const { target, selection, signature } = pending;
     pending = null;
     showConfirmation(false);
-    run('正在连接模型……', async (signal) => {
+    run(copy("Connecting to the model…", '正在连接模型……'), async (signal) => {
       const current = api.select(selection.scope);
       if (current.dataset !== selection.dataset || analysisSignature(current.sessions) !== signature)
-        throw new Error('档案已更新，请再确认一次分析范围。');
+        throw new Error(copy("The archive changed. Confirm the analysis range again.", '档案已更新，请再确认一次分析范围。'));
       const result = await analyzeSessions(target, selection.sessions, selection.scope, {
         signal, progress: (message) => { status.textContent = message; },
       });
       signal.throwIfAborted();
       await api.save(selection.dataset, result);
       dialog.close();
-      api.toast('星图与回顾已更新，可以重新探索你的思考轨迹了。');
+      api.toast(copy("Your atlas and recap are ready.", '星图与回顾已更新，可以重新探索你的思考轨迹了。'));
     });
   });
 

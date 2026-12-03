@@ -99,6 +99,20 @@ export function treeLabels(nodes, points) {
       const x = side === 0 ? 169 : 731;
       const y = Math.min(453 - (list.length - index - 1) * 39, Math.max(previous + 39, point.y));
       previous = y;
+      // Keep English words together where a whole word fits on either line.
+      const words = node.label.trim().split(/\s+/);
+      if (words.length > 1 && words.every(word => /^[\x21-\x7e]{1,16}$/.test(word))) {
+        const lines = [''];
+        for (const word of words) {
+          const last = lines.length - 1;
+          const next = (lines[last] + ' ' + word).trim();
+          if (next.length <= 16) lines[last] = next;
+          else if (last === 0) lines.push(word);
+          else { lines[last] = lines[last].slice(0, 15) + '…'; break; }
+        }
+        result.set(node.id, { x, y, direction, lines });
+        return;
+      }
       const lines = [''];
       let width = 0;
       for (const char of node.label.trim()) {

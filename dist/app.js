@@ -1,3 +1,6 @@
+import './static-language.js';
+import { englishNames } from './glossary.js';
+import { copy, language } from './language.js';
 import { mountGrowth } from './growth.js';
 import { mountReading } from './reading.js';
 import { mountModelAnalysis } from './model-ui.js';
@@ -24,17 +27,17 @@ const state = {
   selected: null,
 };
 const cache = new WeakMap();
-const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+const dateFormatter = new Intl.DateTimeFormat(language, {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
 });
-const shortDate = new Intl.DateTimeFormat('zh-CN', {
+const shortDate = new Intl.DateTimeFormat(language, {
   month: 'short',
   day: 'numeric',
 });
 const dateText = (value, format = dateFormatter) =>
-  value ? format.format(new Date(value)) : '日期未知';
+  value ? format.format(new Date(value)) : copy("Date unknown", '日期未知');
 const active = () => (state.dataset === 'personal' ? state.archive : demo);
 let files = [];
 let mode = 'file';
@@ -89,6 +92,8 @@ function getGraph(archive, period) {
     const graph = assemble(range.sessions, ai?.groups ?? archive.groups);
     const edits = archive.edits ?? {};
     for (const node of graph.nodes) {
+      if (language === 'en' && (node.type === 'concept' || (!ai && node.type === 'topic')))
+        node.label = englishNames[node.label] ?? node.label;
       const edit = edits[node.id];
       if (!edit) continue;
       node.label = edit.label ?? node.label;
@@ -181,7 +186,7 @@ function filteredGraph(data) {
 
 const score = $('#winter-score'), scoreToggle = $('#score-toggle');
 function reflectPlayback() {
-  const label = score.paused ? '播放配乐《冬至夜曲》' : '暂停配乐《冬至夜曲》';
+  const label = score.paused ? copy("Play Solstice Nocturne", '播放配乐《冬至夜曲》') : copy("Pause Solstice Nocturne", '暂停配乐《冬至夜曲》');
   scoreToggle.setAttribute('aria-label', label);
   scoreToggle.setAttribute('aria-pressed', String(!score.paused));
   scoreToggle.title = label;
@@ -192,7 +197,7 @@ score.addEventListener('ended', reflectPlayback);
 scoreToggle.addEventListener('click', async () => {
   if (!score.paused) return score.pause();
   try { await score.play(); }
-  catch { toast('配乐未能播放，请重试。'); }
+  catch { toast(copy("The soundtrack could not play. Try again.", '配乐未能播放，请重试。')); }
 });
 const graph = new AtlasGraph($('#graph'), $('#graph-tip'), openMapNode);
 
@@ -227,13 +232,13 @@ function source(session, quote) {
   const contents = $('#source-turns');
   contents.replaceChildren();
   if (!session.turns?.length)
-    contents.append(element('p', '这段对话仅保留了索引，原文未被存入档案。'));
+    contents.append(element('p', copy("Only the index was saved for this conversation.", '这段对话仅保留了索引，原文未被存入档案。')));
   let referenced;
   for (const turn of session.turns ?? []) {
     const item = element('section', null, 'transcript-turn');
     const text = element('p', turn.text, 'transcript-text');
     const heading = element('header', null, 'transcript-heading');
-    heading.append(element('h3', turn.role === 'user' ? '你' : 'ChatGPT'));
+    heading.append(element('h3', turn.role === 'user' ? copy("You", '你') : 'ChatGPT'));
     reading?.quoteTool(session, text, heading);
     if (!referenced && quote && turn.text.includes(quote)) {
       const start = turn.text.indexOf(quote);
@@ -261,7 +266,7 @@ async function editNode(node, change) {
     };
     state.archive = await writeArchive({ ...archive, edits }, archive.revision);
     render(false);
-    toast('已保存到本地档案');
+    toast(copy("Saved to your local archive", '已保存到本地档案'));
   } catch (error) {
     toast(error.message);
   }
@@ -271,10 +276,10 @@ function renderIndex(data) {
   const topics = $('#topics'),
     detail = $('#index-detail');
   const selected = data.byId.get(state.selected);
-  $('#index-title').textContent = selected ? '节点详情' : '主题';
+  $('#index-title').textContent = selected ? copy("Node details", '节点详情') : copy("Topics", '主题');
   $('#index-count').textContent = selected
     ? ''
-    : '这段时间，你留下了 ' + data.sessions.length + ' 段对话。';
+    : copy("You saved ", '这段时间，你留下了 ') + data.sessions.length + copy(" conversations in this period.", ' 段对话。');
   topics.hidden = Boolean(selected);
   detail.hidden = !selected;
   topics.replaceChildren();
@@ -300,16 +305,16 @@ function renderIndex(data) {
       );
       turn.setAttribute(
         'aria-label',
-        topic.label + '，' + topic.refs.length + ' 段对话',
+        topic.label + '，' + topic.refs.length + copy(" conversations", ' 段对话'),
       );
       topics.append(turn);
     }
     if (!data.themes.length)
-      topics.append(element('p', '这段时间的主题尚未形成。', 'index-empty'));
+      topics.append(element('p', copy("No topics in this period yet.", '这段时间的主题尚未形成。'), 'index-empty'));
     return;
   }
   detail.append(
-    button('所有主题', () => {
+    button(copy("All topics", '所有主题'), () => {
       if (!state.topic) selectNode(null);
       else {
         state.selected = null;
@@ -324,29 +329,29 @@ function renderIndex(data) {
       'p',
       selected.type === 'loop'
         ? selected.resolved
-          ? '已完成'
-          : '待跟进'
+          ? copy("Completed", '已完成')
+          : copy("To follow up", '待跟进')
         : (typeLabels[selected.type] ?? selected.type),
       'node-type',
     ),
   );
   if (selected.type === 'topic' && !state.topic)
     detail.append(
-      button('聚焦此主题', () => {
+      button(copy("Focus on this topic", '聚焦此主题'), () => {
         state.topic = selected.id;
         render(true);
       }),
     );
   if (state.dataset === 'personal') {
     detail.append(
-      button('重命名', (event) => {
+      button(copy("Rename", '重命名'), (event) => {
         const form = element('form', null, 'edit-form');
         const input = element('input');
         input.value = selected.label;
         input.required = true;
         input.maxLength = 140;
-        input.setAttribute('aria-label', '节点名称');
-        const submit = element('button', '保存', 'button primary');
+        input.setAttribute('aria-label', copy("Node name", '节点名称'));
+        const submit = element('button', copy("Save", '保存'), 'button primary');
         form.append(input, submit);
         form.addEventListener('submit', (event) => {
           event.preventDefault();
@@ -359,7 +364,7 @@ function renderIndex(data) {
     );
     if (selected.type === 'loop')
       detail.append(
-        button(selected.resolved ? '重新打开' : '标为完成', () =>
+        button(selected.resolved ? copy("Reopen", '重新打开') : copy("Mark complete", '标为完成'), () =>
           editNode(selected, { resolved: !selected.resolved }),
         ),
       );
@@ -371,7 +376,7 @@ function renderIndex(data) {
     .filter(Boolean);
   if (linked.length) {
     const threads = element('div', null, 'related-questions');
-    threads.append(element('h4', '后来的追问'));
+    threads.append(element('h4', copy("Follow-up questions", '后来的追问')));
     for (const node of linked)
       threads.append(
         button(node.label, () => selectNode(node.id), 'text-button'),
@@ -383,7 +388,7 @@ function renderIndex(data) {
     .map((id) => data.sessionsById.get(id))
     .filter(Boolean)
     .reverse();
-  list.append(element('h4', '溯源对话'));
+  list.append(element('h4', copy("Source conversations", '溯源对话')));
   for (const session of refs) {
     const row = button(null, () => source(session), 'source-row');
     row.append(
@@ -391,11 +396,11 @@ function renderIndex(data) {
       element(
         'small',
         dateText(session.date, shortDate) +
-          (session.turns?.length ? '' : ' · 仅索引'),
+          (session.turns?.length ? '' : copy(" · Index only", ' · 仅索引')),
       ),
       icon('book'),
     );
-    row.setAttribute('aria-label', '查看对话：' + session.title);
+    row.setAttribute('aria-label', copy("Open conversation: ", '查看对话：') + session.title);
     list.append(row);
   }
   detail.append(list);
@@ -444,7 +449,7 @@ function updateNav() {
 }
 
 function rangeText({ start, end }) {
-  if (!start || !end) return '暂无日期';
+  if (!start || !end) return copy("Undated", '暂无日期');
   return dateFormatter.formatRange(start, end);
 }
 
@@ -470,13 +475,13 @@ function render(reset) {
     item.setAttribute('aria-pressed', item.dataset.view === state.view),
   );
   $('#search').value = state.search;
-  $('#search').placeholder = isMap ? '寻找一个曾经想过的问题' : '搜索标题或对话原文';
+  $('#search').placeholder = isMap ? copy("Find a question", '寻找一个曾经想过的问题') : copy("Search titles or messages", '搜索标题或对话原文');
   $('#graph-empty').hidden = Boolean(filter.matches.length);
   $('#graph-empty').textContent = data.sessions.length
     ? isMap
-      ? '没有找到相关的思考痕迹，试试其他关键词。'
-      : '没有找到相关对话，试着换一种表达。'
-    : '这段时间暂未留下对话记录。';
+      ? copy("No nodes match. Try another keyword.", '没有找到相关的思考痕迹，试试其他关键词。')
+      : copy("No conversations match. Try another phrase.", '没有找到相关对话，试着换一种表达。')
+    : copy("No conversations in this period.", '这段时间暂未留下对话记录。');
   if (isMap)
     graph.render(
       filter.shown,
@@ -551,14 +556,14 @@ function renderReview() {
     .reverse();
   const summary = element('div', null, 'review-summary');
   summary.append(
-    element('strong', '这段时间，你留下了 ' + data.sessions.length + ' 段对话。'),
+    element('strong', copy("You saved ", '这段时间，你留下了 ') + data.sessions.length + copy(" conversations in this period.", ' 段对话。')),
     element('span', rangeText(data)),
   );
   const grid = element('div', null, 'review-grid');
   for (const [title, items, format] of [
-    ['最常谈起的事', frequent, (node) => node.label + ' · ' + node.refs.length],
-    ['一再追问的问题', repeats, (node) => node.label],
-    ['尚未想完的事', open, (node) => node.label],
+    [copy("Recurring topics", '最常谈起的事'), frequent, (node) => node.label + ' · ' + node.refs.length],
+    [copy("Questions you returned to", '一再追问的问题'), repeats, (node) => node.label],
+    [copy("Unfinished thoughts", '尚未想完的事'), open, (node) => node.label],
   ]) {
     if (items.length) grid.append(reviewCard(title, items, format));
   }
@@ -566,13 +571,13 @@ function renderReview() {
   if (/^\d{4}$/.test(state.review) && data.sessions.length) {
     $('#review-content').prepend(element(
       'blockquote',
-      '同样的模型回答过无数人的问题，但只有你留下了这样的提问顺序。',
+      copy("The model has answered millions of people. Only you asked these questions in this order.", '同样的模型回答过无数人的问题，但只有你留下了这样的提问顺序。'),
       'annual-note',
     ));
   }
   if (data.ai) {
     const review = element('article', null, 'model-review');
-    review.append(element('h3', 'AI 回顾 · 这段时间，你在思考什么？'));
+    review.append(element('h3', copy("AI recap · What was on your mind?", 'AI 回顾 · 这段时间，你在思考什么？')));
     for (const part of data.ai.review) {
       review.append(element('p', part.text));
       const links = element('div', null, 'model-sources');
@@ -580,8 +585,8 @@ function renderReview() {
         const session = data.sessionsById.get(id);
         if (!session) continue;
         const citation = element('div', null, 'model-source');
-        const link = button('回到这段对话', () => source(session), 'text-button');
-        link.setAttribute('aria-label', '回到这段对话：' + session.title);
+        const link = button(copy("Read source conversation", '回到这段对话'), () => source(session), 'text-button');
+        link.setAttribute('aria-label', copy("Read source conversation: ", '回到这段对话：') + session.title);
         citation.append(element('span', session.title), link);
         links.append(citation);
       }
@@ -600,10 +605,10 @@ function openDialog(id) {
     const archive = state.archive;
     $('#privacy-summary').textContent = archive
       ? archive.sessions.length +
-        ' 段已导入对话，其中 ' +
+        copy(" imported conversations, including ", ' 段已导入对话，其中 ') +
         archive.sessions.filter((row) => row.turns).length +
-        ' 段保留原文。'
-      : '当前设备还没有已导入的对话。';
+        copy(" with original messages.", ' 段保留原文。')
+      : copy("No conversations imported on this device yet.", '当前设备还没有已导入的对话。');
     $('#clear-data').disabled = !archive;
   }
   $('#' + id).showModal();
@@ -628,13 +633,13 @@ function setFiles(next) {
   $('#file-title').textContent = files.length
     ? files.length === 1
       ? files[0].name
-      : '已选择 ' + files.length + ' 个文件'
-    : '将过去的对话带到这里';
+      : copy("Selected ", '已选择 ') + files.length + copy(" files", ' 个文件')
+    : copy("Drop your conversations here", '将过去的对话带到这里');
 }
 
 function runImport(inputs, existing, retain, options) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./worker.js', import.meta.url), {
+    const worker = new Worker(new URL('./worker.js?lang=' + language, import.meta.url), {
       type: 'module',
     });
     worker.onmessage = ({ data }) => {
@@ -644,7 +649,7 @@ function runImport(inputs, existing, retain, options) {
     };
     worker.onerror = () => {
       worker.terminate();
-      reject(new Error('分析进程退出。可以分批导入较大的导出文件。'));
+      reject(new Error(copy("Analysis stopped. Try importing large exports in smaller batches.", '分析进程退出。可以分批导入较大的导出文件。')));
     };
     worker.postMessage({ inputs, existing, retain, ...options });
   });
@@ -668,7 +673,7 @@ async function expandImports(inputs) {
   for (const file of inputs) {
     if (/\.zip$/i.test(file.name ?? '')) expanded.push(...await readZip(file));
     else {
-      if (file.size > 80 * 1024 * 1024) throw new Error('文件超过 80 MB，请分批导入。');
+      if (file.size > 80 * 1024 * 1024) throw new Error(copy("This file exceeds 80 MB. Import it in smaller batches.", '文件超过 80 MB，请分批导入。'));
       expanded.push(file);
     }
   }
@@ -684,23 +689,23 @@ const promptStatus = $('#import-prompt-status');
 promptGuide.addEventListener('toggle', async () => {
   if (!promptGuide.open || promptText.value) return;
   try {
-    const response = await fetch(new URL('./import-prompt.txt', import.meta.url));
+    const response = await fetch(new URL(copy('./import-prompt.en.txt', './import-prompt.txt'), import.meta.url));
     if (!response.ok) throw new Error();
     promptText.value = await response.text();
     copyPrompt.disabled = false;
     promptStatus.textContent = '';
   } catch {
-    promptStatus.textContent = '暂时无法读取提示词，可打开下方的提示词原文。';
+    promptStatus.textContent = copy("The prompt could not load. Open the full prompt below.", '暂时无法读取提示词，可打开下方的提示词原文。');
   }
 });
 copyPrompt.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(promptText.value);
-    promptStatus.textContent = '提示词已复制。';
+    promptStatus.textContent = copy("Prompt copied.", '提示词已复制。');
   } catch {
     promptText.focus();
     promptText.select();
-    promptStatus.textContent = '已选中提示词，可以手动复制。';
+    promptStatus.textContent = copy("Prompt selected. Copy it to your clipboard.", '已选中提示词，可以手动复制。');
   }
 });
 
@@ -721,7 +726,7 @@ async function importData(event) {
   const selection = selecting ? [] : importPicker.selectedIds();
   if (!inputs.length) {
     message.textContent =
-      mode === 'file' ? '请选择要导入的文件。' : '请粘贴对话文本。';
+      mode === 'file' ? copy("Choose files to import.", '请选择要导入的文件。') : copy("Paste a conversation first.", '请粘贴对话文本。');
     return;
   }
   if (!selecting && !selection.length) return;
@@ -730,7 +735,7 @@ async function importData(event) {
   importBusy = true;
   submit.disabled = true;
   $('#import-back').disabled = true;
-  submit.textContent = selecting ? '正在读取对话……' : '正在建立档案……';
+  submit.textContent = selecting ? copy("Reading conversations…", '正在读取对话……') : copy("Building your archive…", '正在建立档案……');
   message.textContent = '';
   try {
     if (selecting) {
@@ -770,7 +775,7 @@ async function importData(event) {
     );
     setDataset('personal');
     location.hash = 'atlas';
-    const importedMessage = '已将 ' + imported + ' 段对话存入档案。';
+    const importedMessage = copy("Saved ", '已将 ') + imported + copy(" conversations to your archive.", ' 段对话存入档案。');
     if (failures.length) {
       if (ticket === importTicket) {
         resetImportSelection();
@@ -788,7 +793,7 @@ async function importData(event) {
     importBusy = false;
     $('#import-back').disabled = false;
     submit.disabled = Boolean(importSelection && !importPicker.selectedIds().length);
-    submit.textContent = importSelection ? '导入所选对话' : '选择想要保存的对话';
+    submit.textContent = importSelection ? copy("Import selected chats", '导入所选对话') : copy("Choose conversations to save", '选择想要保存的对话');
   }
 }
 
@@ -860,7 +865,7 @@ $('#confirm-clear').addEventListener('click', async (event) => {
     $('#sync-enabled').checked = false;
     setDataset('sample');
     $('#privacy-dialog').close();
-    toast('已清除所有本地导入数据');
+    toast(copy("Local archive cleared", '已清除所有本地导入数据'));
   } catch (error) {
     $('#privacy-message').textContent = error.message;
   } finally {
@@ -924,7 +929,7 @@ const archiveActions = {
     setDataset('personal');
   },
   importLive: async (conversation) => {
-    if (importBusy) throw new Error('正在导入，请稍后再试');
+    if (importBusy) throw new Error(copy("Import in progress. Try again shortly.", '正在导入，请稍后再试'));
     importBusy = true;
     try {
       const prior = await readArchive();
@@ -951,7 +956,7 @@ const archiveActions = {
         prior?.revision ?? null,
       );
       setDataset('personal');
-      toast('对话已同步，图谱和回顾已更新');
+      toast(copy("Conversations synced. Atlas and recap updated.", '对话已同步，图谱和回顾已更新'));
     } finally {
       importBusy = false;
     }
@@ -969,7 +974,7 @@ mountModelAnalysis({
   save: async (dataset, result) => {
     const archive = dataset === 'personal' ? state.archive : demo;
     if (!archive || analysisSignature(periodRange(archive, result.scope).sessions) !== result.signature)
-      throw new Error('档案已更新，请按新的范围重新分析。');
+      throw new Error(copy("The archive changed. Run the analysis again with the updated range.", '档案已更新，请按新的范围重新分析。'));
     const next = archiveWithAnalysis(archive, result);
     if (dataset === 'personal') state.archive = await writeArchive(next, archive.revision);
     else demo = next;
@@ -989,5 +994,5 @@ try {
   state.archive = await readArchive();
   if (state.archive) setDataset('personal');
 } catch (error) {
-  toast('无法打开本地存储。' + error.message);
+  toast(copy("Local storage could not be opened.", '无法打开本地存储。') + error.message);
 }

@@ -1,0 +1,23 @@
+Period: Last 30 days (or replace this with a month, year or exact date range)
+
+Help me look back on my conversations with ChatGPT during this period. Prepare a recap I can import into Memory Atlas.
+
+Use only earlier conversations or memories you can actually reference here, and any titles, excerpts or files I provide. Prioritize material you can date within the period. Mark uncertain dates as “date unverified.” Identify your sources and gaps. Do not invent conversations, progress or quotations.
+
+Group recurring discussions by topic. For each topic, describe the specific questions, any documented progress and what remains open. Even a small amount of evidence is useful if you say what it covers.
+
+If you have no usable evidence at all, ask me for recent chat titles, keywords or excerpts, and wait for my reply. Do not generate an empty JSON object or array.
+
+Once you have evidence, return one complete, valid JSON object. Use one conversation per topic, with a title beginning “Period recap | ”. Store the recap as an assistant message, clearly labeled as a recap. Use the verified end date of the period (YYYY-MM-DD) or null if unknown. Replace the example values below with real material.
+
+{
+  "conversations": [
+    {
+      "title": "Period recap | Topic",
+      "date": null,
+      "messages": [
+        { "role": "assistant", "content": "Period: dates\nFocus: specific questions\nProgress: documented changes\nOpen questions: what remains\nSources: material used and its coverage" }
+      ]
+    }
+  ]
+}

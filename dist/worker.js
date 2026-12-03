@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 import { mergeLive } from './growth-core.js';
 import { parseInput } from './importers.js';
 import { cluster, profileSession } from './analysis.js';
@@ -60,12 +61,12 @@ self.addEventListener(
             imported.add(id);
           }
         } catch (error) {
-          failures.push((name ? '读取失败：' + name + '\n' : '') + '失败原因：' + error.message);
+          failures.push((name ? copy("Could not read: ", '读取失败：') + name + '\n' : '') + copy("Reason: ", '失败原因：') + error.message);
         }
       }
       if (preview) {
         if (!previewRows.size)
-          throw new Error(failures.join('\n') || '没有找到可导入的对话。');
+          throw new Error(failures.join('\n') || copy("No conversations to import.", '没有找到可导入的对话。'));
         const candidates = [...previewRows.values()].sort(
           (a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title),
         );
@@ -73,7 +74,7 @@ self.addEventListener(
         return;
       }
       if (!imported.size)
-        throw new Error(failures.join('\n') || '没有找到可导入的对话。');
+        throw new Error(failures.join('\n') || copy("No conversations to import.", '没有找到可导入的对话。'));
       const all = [...sessions.values()].sort(
         (a, b) =>
           (a.date ?? '').localeCompare(b.date ?? '') ||

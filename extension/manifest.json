@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Memory Atlas · 对话采集",
-  "version": "1.2.0",
-  "description": "将你主动开启采集的 ChatGPT 对话同步到本地 Memory Atlas，生成知识图谱与学习回顾。",
+  "name": "Memory Atlas · Chat import",
+  "version": "1.2.1",
+  "description": "Save selected ChatGPT conversations to your local Memory Atlas for study and reflection.",
   "permissions": ["storage"],
   "host_permissions": ["https://chatgpt.com/*", "https://memory-atlas-journal.sweet-pony-8082.chatgpt.site/*"],
   "background": {"service_worker": "background.js"},

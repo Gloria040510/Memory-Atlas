@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 const versionPath = /\/v\d+(?:[a-z]+\d*)?$/i;
 const routePattern = /\/(chat\/completions|responses|messages|models\/[^/]+:generateContent)$/i;
@@ -7,18 +8,18 @@ export function modelConnection(baseUrl, model, key) {
   try {
     url = new URL(baseUrl.trim());
   } catch {
-    throw new Error('请检查 Base URL 是否正确。');
+    throw new Error(copy("Check the base URL.", '请检查 Base URL 是否正确。'));
   }
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.has(url.hostname)))
-    throw new Error('请输入 HTTPS 地址。本机模型可以使用 localhost HTTP。');
+    throw new Error(copy("Use HTTPS, or HTTP on localhost for a local model.", '请输入 HTTPS 地址。本机模型可以使用 localhost HTTP。'));
   if (url.username || url.password || url.search || url.hash)
-    throw new Error('Base URL 只填写服务地址和路径，API Key 请填在下方。');
+    throw new Error(copy("Enter only the service URL and path here. Put the API key in its own field.", 'Base URL 只填写服务地址和路径，API Key 请填在下方。'));
 
   const path = url.pathname.replace(/\/+$/, '');
   const route = path.match(routePattern)?.[1];
   const name = model.trim().replace(/^models\//, '');
-  if (!name && !route?.endsWith(':generateContent')) throw new Error('请填写服务商提供的模型名。');
-  if (!key.trim() && !loopback.has(url.hostname)) throw new Error('请填写 API Key。');
+  if (!name && !route?.endsWith(':generateContent')) throw new Error(copy("Enter your provider’s model name.", '请填写服务商提供的模型名。'));
+  if (!key.trim() && !loopback.has(url.hostname)) throw new Error(copy("Enter an API key.", '请填写 API Key。'));
 
   let format = 'chat';
   if (route === 'responses') format = 'responses';
@@ -33,7 +34,7 @@ export function modelConnection(baseUrl, model, key) {
     endpoints = [path];
     if (format === 'gemini') {
       const boundModel = decodeURIComponent(route.slice('models/'.length, -':generateContent'.length));
-      if (name && name !== boundModel) throw new Error('模型名与 Base URL 中的模型不一致。');
+      if (name && name !== boundModel) throw new Error(copy("The model name differs from the model in the base URL.", '模型名与 Base URL 中的模型不一致。'));
       selectedModel = boundModel;
     }
   } else if (format === 'anthropic') {
@@ -100,10 +101,10 @@ function modelText(format, data) {
 }
 
 function requestError(status) {
-  if (status === 401 || status === 403) return '请检查 API Key 的访问权限或账户余额。';
-  if (status === 402 || status === 429) return '请检查 API Key 的访问权限或账户余额。';
-  if (status === 404 || status === 405) return '找不到接口或模型，请检查 Base URL 和模型名。';
-  return '模型服务返回 HTTP ' + status + '，请检查地址、模型和服务状态。';
+  if (status === 401 || status === 403) return copy("Check your API key permissions and account balance.", '请检查 API Key 的访问权限或账户余额。');
+  if (status === 402 || status === 429) return copy("Check your API key permissions and account balance.", '请检查 API Key 的访问权限或账户余额。');
+  if (status === 404 || status === 405) return copy("Endpoint or model not found. Check the base URL and model name.", '找不到接口或模型，请检查 Base URL 和模型名。');
+  return copy("Model service returned HTTP ", '模型服务返回 HTTP ') + status + copy(". Check the URL, model and service status.", '，请检查地址、模型和服务状态。');
 }
 
 export async function requestModel(connection, system, prompt, { signal, fetcher = fetch } = {}) {
@@ -124,17 +125,17 @@ export async function requestModel(connection, system, prompt, { signal, fetcher
       });
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (timeout.aborted) throw new Error('模型请求超时，请缩小分析范围或换用较快的模型。');
-      throw new Error('当前浏览器无法直接访问该模型接口，请检查服务商的跨域配置。');
+      if (timeout.aborted) throw new Error(copy("The request timed out. Try a shorter range or a faster model.", '模型请求超时，请缩小分析范围或换用较快的模型。'));
+      throw new Error(copy("The browser could not reach the model. Check the provider’s cross-origin settings.", '当前浏览器无法直接访问该模型接口，请检查服务商的跨域配置。'));
     }
     if ([404, 405].includes(response.status) && index < connection.endpoints.length - 1) continue;
     if (!response.ok) throw new Error(requestError(response.status));
     const data = await response.json().catch(() => null);
     const text = data && modelText(connection.format, data);
-    if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
+    if (typeof text !== 'string' || !text.trim()) throw new Error(copy("The response could not be used to build an atlas. Retry or choose another model.", '模型返回的内容暂时无法生成星图，请重试或更换模型。'));
     return text.trim();
   }
-  throw new Error('找不到模型接口。');
+  throw new Error(copy("Model endpoint not found.", '找不到模型接口。'));
 }
 
 export function modelJson(text) {
@@ -144,5 +145,5 @@ export function modelJson(text) {
   try {
     if (start >= 0 && end >= start) return JSON.parse(clean.slice(start, end + 1));
   } catch {}
-  throw new Error('模型返回的内容暂时无法生成星图，请重试或更换模型。');
+  throw new Error(copy("The response could not be used to build an atlas. Retry or choose another model.", '模型返回的内容暂时无法生成星图，请重试或更换模型。'));
 }

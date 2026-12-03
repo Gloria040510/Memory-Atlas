@@ -66,10 +66,12 @@ export function treeWood() {
         const light = Math.max(0, (-nx * 0.33 - ny * 0.85 + nz * 0.41) / length);
         const distance = Math.hypot(a.x, a.z);
         const lit = (0.42 + 0.59 * light) * (0.55 + 0.45 * Math.exp(-distance / 186));
-        const inShadow = rooted ? 0.78 + 0.22 * top : 1;
+        // The skirt shades the trunk and the first stretch of each root.
+        const canopyShade = .43 + .57 * Math.min(1, distance / 175);
+        const inShadow = canopyShade * (rooted ? .70 + .30 * top : 1);
         const bump = (grain[side] + (rand() - 0.5) * 8) * inShadow;
         const snow = rooted ? Math.max(0, top - .41) * (.5 + .5 * Math.sin(a.x * .055 + a.z * .09)) : 0;
-        const color = `rgb(${Math.round(19 + 70 * lit * inShadow + bump + snow * 37)},${Math.round(23 + 48 * lit * inShadow + bump * 0.7 + snow * 40)},${Math.round(21 + 29 * lit + bump * 0.48 + snow * 39)})`;
+        const color = `rgb(${Math.round(12 + 62 * lit * inShadow + bump + snow * 35)},${Math.round(13 + 44 * lit * inShadow + bump * .7 + snow * 39)},${Math.round(13 + 33 * lit * inShadow + bump * .5 + snow * 42)})`;
         const opacity = rooted ? 1 : Math.min(1, 0.05 + taper * 1.7);
         const groove = 0.48 + 0.26 * Math.sin(side * 3.4 + row * 0.44);
         surfaces.push({ vertices, color, opacity, groove, light });

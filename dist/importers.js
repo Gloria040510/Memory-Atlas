@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 const roleNames = new Map([
   ['user', 'user'],
   ['human', 'user'],
@@ -119,13 +120,13 @@ export function fromJSON(input) {
     try {
       data = JSON.parse(input.replace(/^\uFEFF/, ''));
     } catch {
-      throw new Error('JSON 格式不完整。请复制整个 JSON（包括开头和结尾），或重新下载对话文件。');
+      throw new Error(copy("Incomplete JSON. Copy the entire JSON object or download the file again.", 'JSON 格式不完整。请复制整个 JSON（包括开头和结尾），或重新下载对话文件。'));
     }
   }
   let chats = Array.isArray(data)
     ? data
     : (data?.conversations ?? data?.chats ?? [data]);
-  if (!Array.isArray(chats)) throw new Error('找不到 JSON 中的对话列表。');
+  if (!Array.isArray(chats)) throw new Error(copy("No conversation list found in this JSON.", '找不到 JSON 中的对话列表。'));
   if (chats.length && chats.every((item) => item?.role || item?.speaker))
     chats = [{ messages: chats }];
   const sessions = chats
@@ -146,7 +147,7 @@ export function fromJSON(input) {
     .filter(Boolean);
   if (!sessions.length)
     throw new Error(
-      '没有找到可读取的对话。请选择 ChatGPT 的 conversations.json 或对话文件。',
+      copy("No readable conversations. Choose a ChatGPT conversations.json or another supported file.", '没有找到可读取的对话。请选择 ChatGPT 的 conversations.json 或对话文件。'),
     );
   return sessions;
 }
@@ -157,7 +158,7 @@ const speakerLine =
 export function fromText(input) {
   const groups = [];
   const source = compact(input);
-  if (!source) throw new Error('请先添加对话文本。');
+  if (!source) throw new Error(copy("Add some conversation text first.", '请先添加对话文本。'));
   let title = '';
   let date = null;
   let turns = [];
@@ -220,7 +221,7 @@ export function fromText(input) {
     }
   }
   finish();
-  if (!groups.length) throw new Error('没有可分析的文本。');
+  if (!groups.length) throw new Error(copy("No text to analyze.", '没有可分析的文本。'));
   return groups;
 }
 

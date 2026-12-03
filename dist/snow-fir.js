@@ -66,6 +66,7 @@ const vertex = `
 const fragment = `
   precision mediump float;
   uniform sampler2D fir;
+  uniform vec2 acrossHall;
   varying vec4 uv;
   void main() {
     vec4 front = texture2D(fir, uv.xy);
@@ -73,6 +74,13 @@ const fragment = `
     // Blend the side material before a grazing projection can stretch the last needles.
     vec4 color = mix(front, side, smoothstep(.74, .955, uv.w));
     if (color.a < .12) discard;
+    // Keep the candle and moon directions fixed in the cloister as the crown turns.
+    vec2 radial = vec2(uv.x - .5, (uv.z - .5) / .87);
+    float facing = dot(radial / max(length(radial), .001), acrossHall);
+    float candle = smoothstep(.05, .95, -facing) * (.48 + .52 * uv.y);
+    float moon = smoothstep(.12, 1., facing) * (1. - .38 * uv.y);
+    color.rgb *= vec3(.90, .94, .97) + candle * vec3(.15, .045, -.045)
+      + moon * vec3(-.035, .025, .10);
     gl_FragColor = color;
   }`;
 
@@ -105,6 +113,7 @@ export class SnowFir {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { this.gl = null; return; }
     gl.useProgram(program);
+    this.acrossHall = gl.getUniformLocation(program, 'acrossHall');
     const points = this.mesh.points;
     this.positions = new Float32Array(points.length * 4);
     const attribute = (name, data, usage) => {
@@ -145,6 +154,10 @@ export class SnowFir {
       this.positions[i++] = w;
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const origin = project({ x: 0, y: 257, z: 0 });
+    const east = project({ x: 1, y: 257, z: 0 });
+    const south = project({ x: 0, y: 257, z: 1 });
+    gl.uniform2f(this.acrossHall, (east.x - origin.x) / east.scale, (south.x - origin.x) / south.scale);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.positionBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.positions);
     gl.drawElements(gl.TRIANGLES, this.mesh.indices.length, gl.UNSIGNED_SHORT, 0);

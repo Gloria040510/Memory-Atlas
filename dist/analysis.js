@@ -1,3 +1,4 @@
+import { copy } from './language.js';
 import { hash } from './importers.js';
 
 const zh = new Intl.Segmenter('zh', { granularity: 'word' });
@@ -31,17 +32,17 @@ const themes = [
   [
     'career',
     '职业与面试',
-    'career|interview|investment banking|private equity|resume|面试|一级投资|求职|职业|简历|投行|申请|实习',
+    'career|interview|investment banking|private equity|resume|résumé|面试|一级投资|求职|职业|简历|投行|申请|实习',
   ],
   [
     'writing',
     '内容创作',
-    'xiaohongshu|storytelling|script|video|小红书|分镜|脚本|短视频|选题|写作|开场|叙事',
+    'xiaohongshu|storytelling|script|video|opening hook|storyboard|小红书|分镜|脚本|短视频|选题|写作|开场|叙事',
   ],
   [
     'reflection',
     '个人知识管理',
-    'knowledge management|memory atlas|note-taking|journal|复盘|记忆图谱|第二大脑|知识管理|笔记|注意力|遗忘|学习方法',
+    'knowledge management|memory atlas|note-taking|journal|spaced repetition|feynman technique|second brain|attention budget|复盘|记忆图谱|第二大脑|知识管理|笔记|注意力|遗忘|学习方法',
   ],
   [
     'engineering',
@@ -95,10 +96,10 @@ function matched(pattern, text) {
         pattern
           .split('|')
           .map((part) =>
-            /^[a-z]/i.test(part) ? '\\b(?:' + part + ')\\b' : part,
+            /^[a-z]/i.test(part) ? '\\b(?:' + part + ')(?![\\p{L}\\p{N}_])' : part,
           )
           .join('|'),
-        'i',
+        'iu',
       ),
     );
   return patterns.get(pattern).test(text);
@@ -117,17 +118,17 @@ const key = (text) =>
 const cut = (text, max) =>
   text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 export const typeLabels = {
-  topic: '主题',
-  concept: '知识点',
-  question: '问题',
-  loop: '未闭环',
-  memory: '记忆',
-  project: '项目',
-  person: '人物',
-  organization: '机构',
-  tool: '工具',
-  course: '课程',
-  book: '书籍',
+  topic: copy("Topics", '主题'),
+  concept: copy("Concepts", '知识点'),
+  question: copy("Questions", '问题'),
+  loop: copy("Open loop", '未闭环'),
+  memory: copy("Memory", '记忆'),
+  project: copy("Project", '项目'),
+  person: copy("Person", '人物'),
+  organization: copy("Organization", '机构'),
+  tool: copy("Tool", '工具'),
+  course: copy("Course", '课程'),
+  book: copy("Book", '书籍'),
 };
 const plain = (text) =>
   text

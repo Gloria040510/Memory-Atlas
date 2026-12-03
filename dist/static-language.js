@@ -1,0 +1,152 @@
+import { language, selectLanguage } from './language.js';
+
+const chinese = {
+  "Memory Atlas · A year in questions": "回声档案 · Memory Atlas",
+  "Memory Atlas": "回声档案",
+  "Atlas": "星图",
+  "Recap": "回望",
+  "Dear December": "十二月来信",
+  "Study": "温习",
+  "Clippings": "摘句",
+  "Past questions": "旧问",
+  "Archive": "档案",
+  "Import chats": "导入对话",
+  "A year in questions": "我问过的世界",
+  "Organize with AI": "AI 整理",
+  "Sample atlas": "示例星图",
+  "My atlas": "我的星图",
+  "Last 30 days": "最近 30 天",
+  "Timeline": "时间轴",
+  "Topics": "主题",
+  "Concepts": "知识点",
+  "Questions": "问题",
+  "Conversations": "对话",
+  "Looking back": "回望来时的思路",
+  "Export recap": "导出回顾",
+  "Write a December letter": "写十二月来信",
+  "A note to myself": "写给此刻的自己",
+  "Save reflection": "保存回顾",
+  "Words worth keeping": "值得留下的话",
+  "Questions I once asked": "与过去的自己重逢",
+  "Would you ask it the same way today?": "现在的你，还会这样问吗？",
+  "Another question": "再翻一个",
+  "Organize my archive": "重新梳理我的思考",
+  "Date range": "整理范围",
+  "Model name": "模型名称",
+  "Continue": "继续",
+  "Test connection": "测试连接",
+  "Stop request": "停止请求",
+  "Confirm and organize": "确认并开始整理",
+  "Back to settings": "返回设置",
+  "Import conversations": "找回我的对话",
+  "Choose files": "选择文件",
+  "Paste text": "粘贴文本",
+  "Drop your conversations here": "将过去的对话带到这里",
+  "Choose files or drag them here.": "点击选择文件，或直接拖入文件。",
+  "ZIP, JSON, HTML, TXT or Markdown": "支持 ZIP、JSON、HTML、TXT、Markdown 格式。",
+  "Conversation text or JSON": "对话原文或 JSON",
+  "Conversation date (optional)": "补充对话日期（可选）",
+  "Export your ChatGPT history": "从 ChatGPT 导出完整历史",
+  "In ChatGPT, open Settings → Data Controls → Export Data. When your download arrives, drop the ZIP here or unzip it and select the conversation JSON.": "在 ChatGPT 打开「设置 → 数据控制 → 导出数据」。收到下载通知后，把 ZIP 直接拖进来，或解压后选中对话 JSON。",
+  "Official export instructions": "官方导出步骤",
+  "For just a few open chats, select them in the browser extension and choose “Download selected chats as JSON”.": "只想保存已打开的几段？在浏览器扩展里选中对话，点击「下载所选对话 JSON」。",
+  "Download the browser extension": "下载浏览器扩展",
+  "Make a recap for a specific period": "用提示词整理一段时间的对话",
+  "Paste the prompt into a new ChatGPT chat. It covers the last 30 days by default. Edit the first line to choose different dates, then paste or upload the resulting JSON here.": "把提示词发给新开的 ChatGPT 对话，默认回顾最近 30 天。可改首行的日期范围，等返回 JSON 后再粘贴或上传。",
+  "Copy prompt": "复制提示词",
+  "Open full prompt": "打开提示词原文",
+  "Find a conversation": "寻找一段对话",
+  "Select all": "全选",
+  "Previous": "上一页",
+  "Next": "下一页",
+  "Keep original messages": "保留对话原文",
+  "Turn this off to save only the index. The full conversation will be unavailable in your archive.": "关闭后将仅保留索引，无法在档案中重新阅读完整对话。",
+  "Choose conversations to save": "选择想要保存的对话",
+  "Choose different files": "重新选择文件",
+  "Open ChatGPT": "打开 ChatGPT",
+  "Watch import walkthrough": "查看导入演示",
+  "My archive": "我的档案",
+  "Your archive lives in this browser. When you organize with AI, only the conversations you confirm are sent to your chosen model service.": "你的档案保存在当前浏览器中。使用 AI 整理时，仅按照你确认的范围向模型服务发送对话内容。",
+  "Manage conversations and backups": "管理对话与备份",
+  "Export my atlas": "导出我的星图",
+  "Set up live sync": "设置实时同步",
+  "Clear local archive": "清除本地档案",
+  "This deletes all imported conversations, indexes and edits from this browser.": "此操作将删除当前浏览器中所有已导入的对话、索引和手动编辑内容。",
+  "Download a backup first if you want to restore them later.": "如需日后找回，请先下载备份。",
+  "Clear archive": "确认清除",
+  "Cancel": "取消",
+  "Conversation archive": "对话档案",
+  "Trash": "回收站",
+  "Backup and restore": "备份与迁移",
+  "Take your conversations, clippings and study history to another computer.": "换一台电脑，也可以带走已经积累的对话、摘句与温习记录。",
+  "Download backup": "下载备份",
+  "Restore backup": "恢复备份",
+  "Replace current archive": "替换当前档案",
+  "Sync new conversations": "让新的思考自然留下",
+  "Live sync": "实时同步",
+  "and unzip the file.": "，并解压安装文件。",
+  "Open your browser’s extensions page, enable Developer mode and choose “Load unpacked”.": "打开浏览器扩展管理页面，开启开发者模式，选择「加载已解压的扩展程序」。",
+  "Refresh ChatGPT, choose conversations in the extension, then enable receiving here.": "刷新 ChatGPT，在扩展中选择需要同步的对话，并在回声档案中开启接收。",
+  "Allow this browser to receive conversations": "允许当前浏览器接收对话",
+  "What the extension can read": "扩展采集范围",
+  "The extension reads loaded messages only in conversations you choose to sync.": "只有你主动开启同步的对话中已经加载的文字，才会被接收。",
+  "With the archive closed, the extension queues up to 20 conversations. Pausing a conversation clears its unsent messages.": "档案页面关闭时，扩展最多暂存 20 段待同步对话。暂停某段对话的同步后，该对话尚未传输的内容将被清除。",
+  "Explore your ChatGPT conversations by topic and return to the words that started them.": "把 ChatGPT 对话按主题整理成星图，随时回看原文。",
+  "Memory Atlas home": "回声档案首页",
+  "Main navigation": "主要导航",
+  "Play Solstice Nocturne": "播放配乐《冬至夜曲》",
+  "Archive settings": "档案设置",
+  "Atlas workspace": "星图工作区",
+  "Choose an archive": "选择对话档案",
+  "Atlas date range": "星图日期范围",
+  "Find a question": "寻找一个曾经想过的问题",
+  "Search the atlas": "搜索星图",
+  "Switch view": "切换视图",
+  "Map of conversation topics": "对话主题图谱",
+  "Use the arrow keys to rotate the tree": "使用方向键旋转树身",
+  "Animate the atlas": "星图动效",
+  "Pause animation": "暂停动效",
+  "Zoom out": "缩小",
+  "Fit to view": "回到全景",
+  "Zoom in": "放大",
+  "Map legend": "节点图例",
+  "Recap date range": "回望日期范围",
+  "What did you once believe that you see differently today?": "有没有一个曾经深信不疑的观点，现在的你已经有了不同的答案？",
+  "Close": "关闭",
+  "Enter your provider’s model ID": "输入模型服务商提供的 Model ID",
+  "Import method": "导入方式",
+  "You: Why do I forget what I learned just when I need it?\nChatGPT: Understanding something and recalling it are two different skills…": "你：为什么有些知识明明学过，却无法在真正需要的时候想起来？\nChatGPT：理解知识与能够主动提取知识，是两个不同的学习过程……",
+  "Prompt for a period recap in JSON": "生成阶段回顾 JSON 的提示词",
+  "Select conversations": "选择对话",
+  "Search titles or messages": "搜索标题或原文",
+  "Search original messages": "搜索对话原文",
+  "From a question to an atlas · Memory Atlas": "从一个问题，到一片星图 · 回声档案",
+  "Back to my atlas": "回到我的星图",
+  "From a question to an atlas": "从一个问题，到一片星图",
+  "Open full walkthrough": "打开完整导入演示",
+  "Chinese captions": "中文字幕"
+};
+document.documentElement.lang = language;
+if (language === 'zh-CN') {
+  // Only the initial, authored markup participates. Archive content is rendered afterwards.
+  const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const key = node.data.trim();
+    if (Object.hasOwn(chinese, key)) node.data = node.data.replace(key, chinese[key]);
+  }
+  for (const node of document.querySelectorAll('[aria-label], [title], [placeholder], [aria-description], meta[name="description"], track[label]')) {
+    for (const attr of ['aria-label', 'title', 'placeholder', 'aria-description', 'content', 'label']) {
+      const text = node.getAttribute(attr);
+      if (Object.hasOwn(chinese, text)) node.setAttribute(attr, chinese[text]);
+    }
+  }
+  const guide = document.querySelector('a[href="import-prompt.en.txt"]');
+  if (guide) guide.href = 'import-prompt.txt';
+  for (const track of document.querySelectorAll('track')) track.default = track.srclang === language;
+}
+const picker = document.querySelector('#site-language');
+if (picker) {
+  picker.value = language;
+  picker.addEventListener('change', () => selectLanguage(picker.value));
+}

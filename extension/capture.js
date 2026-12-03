@@ -17,9 +17,9 @@
     const firstSeenKey = 'firstSeen-' + id;
     const saved = await chrome.storage.local.get(firstSeenKey);
     const date = saved[firstSeenKey] ?? new Date().toISOString();
-    if (id !== currentId()) throw new Error('对话标签页已切换。');
+    if (id !== currentId()) throw new Error("The conversation tab changed.");
     if (!saved[firstSeenKey]) await chrome.storage.local.set({ [firstSeenKey]: date });
-    if (id !== currentId()) throw new Error('对话标签页已切换。');
+    if (id !== currentId()) throw new Error("The conversation tab changed.");
     return { id, title, date, messages, source: 'live' };
   }
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -27,7 +27,7 @@
     const id = currentId();
     const messages = id && !streaming() ? visibleMessages() : [];
     if (!messages?.length || id !== message.id) {
-      respond({ error: '请等待对话加载完成。' });
+      respond({ error: "Wait for the conversation to load." });
       return false;
     }
     snapshot(id, messages).then((conversation) => respond({ conversation }), (error) => respond({ error: error.message }));
@@ -44,7 +44,7 @@
       const conversation=await snapshot(id,messages);
       const response=await chrome.runtime.sendMessage({type:'CAPTURE',conversation});
       if(response?.ok)last=signature;
-      await chrome.storage.local.set({captureStatus:{time:new Date().toISOString(),id,text:response?.ok?(response.queued?'等待同步':'已同步'):response?.error??'采集失败'}});
+      await chrome.storage.local.set({captureStatus:{time:new Date().toISOString(),id,text:response?.ok?(response.queued?"Waiting to sync":"Synced"):response?.error??"Capture failed"}});
     }catch{}finally{running=false}
   }
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});

@@ -1,3 +1,4 @@
+import { copy, language } from './language.js';
 import {
   backup,
   validateBackup,
@@ -47,7 +48,7 @@ export function mountGrowth(api) {
   const mutate = (fn) =>
     safe(async () => {
       const a = api.personal();
-      if (!a) throw new Error('请先导入自己的对话。');
+      if (!a) throw new Error(copy("Import a conversation first.", '请先导入自己的对话。'));
       await api.save(fn(a));
     });
   function render() {
@@ -60,23 +61,23 @@ export function mountGrowth(api) {
     ]) {
       const select = $('#' + id);
       select.replaceChildren(
-        new Option('最近 7 天', '7'),
-        new Option('最近 30 天', '30'),
+        new Option(copy("Last 7 days", '最近 7 天'), '7'),
+        new Option(copy("Last 30 days", '最近 30 天'), '30'),
       );
-      select.append(new Option('所有时间', 'all'));
+      select.append(new Option(copy("All time", '所有时间'), 'all'));
       const months = monthsFor(a);
       for (const year of new Set(months.map((month) => month.slice(0, 4))))
-        select.append(new Option(year + ' 年', year));
+        select.append(new Option(copy(year, year + ' 年'), year));
       for (const month of months)
-        select.append(new Option(month.replace('-', ' 年 ') + ' 月', month));
+        select.append(new Option(new Intl.DateTimeFormat(language, { year: 'numeric', month: 'long' }).format(new Date(month + '-15T12:00:00')), month));
       select.value = value;
     }
     renderStudy();
     if ($('#archive-dialog').open) renderArchive();
     $('#sync-status').textContent = localStorage.getItem('atlas-sync-time')
-      ? '上次接收：' +
+      ? copy("Last received: ", '上次接收：') +
         new Date(localStorage.getItem('atlas-sync-time')).toLocaleString(
-          'zh-CN',
+          language,
         )
       : '';
     const notes = $('#reflection-text');
@@ -93,12 +94,12 @@ export function mountGrowth(api) {
       .filter((s) => searchable(s, search));
     page = Math.min(page, Math.max(0, Math.ceil(rows.length / 12) - 1));
     $('#archive-count').textContent =
-      `${rows.length} 段${showTrash ? '已移除对话' : '对话'} · 第 ${page + 1} / ${Math.max(1, Math.ceil(rows.length / 12))} 页`;
+      copy(`${rows.length} ${showTrash ? "deleted" : "archived"} · Page ${page + 1} of ${Math.max(1, Math.ceil(rows.length / 12))}`, `${rows.length} 段${showTrash ? '已移除对话' : '对话'} · 第 ${page + 1} / ${Math.max(1, Math.ceil(rows.length / 12))} 页`);
     $('#archive-prev').disabled = page === 0;
     $('#archive-next').disabled = (page + 1) * 12 >= rows.length;
     $('#archive-trash').textContent = showTrash
-      ? '返回档案'
-      : '回收站 (' + (a?.trash?.length ?? 0) + ')';
+      ? copy("Back to archive", '返回档案')
+      : copy("Trash (", '回收站 (') + (a?.trash?.length ?? 0) + ')';
     for (const s of rows.slice(page * 12, page * 12 + 12)) {
       const row = el('article', null, 'archive-row'),
         info = el('div');
@@ -106,22 +107,22 @@ export function mountGrowth(api) {
         el('strong', s.title),
         el(
           'small',
-          s.date ? new Date(s.date).toLocaleDateString('zh-CN') : '日期未知',
+          s.date ? new Date(s.date).toLocaleDateString(language) : copy("Date unknown", '日期未知'),
         ),
       );
       const actions = el('div', null, 'row-actions');
       if (showTrash)
         actions.append(
           btn(
-            '恢复对话',
+            copy("Restore conversation", '恢复对话'),
             mutate((a) => restoreSession(a, s.id)),
           ),
         );
       else
         actions.append(
-          btn('打开对话', () => api.source(s)),
+          btn(copy("Open conversation", '打开对话'), () => api.source(s)),
           btn(
-            '移至回收站',
+            copy("Move to trash", '移至回收站'),
             mutate((a) => trashSession(a, s.id)),
           ),
         );
@@ -130,7 +131,7 @@ export function mountGrowth(api) {
     }
     if (!rows.length)
       $('#archive-list').append(
-        el('p', search ? '没有找到匹配的对话。' : '档案仍是空白，等你带来第一段对话。', 'empty-copy'),
+        el('p', search ? copy("No matching conversations.", '没有找到匹配的对话。') : copy("Your archive is waiting for its first conversation.", '档案仍是空白，等你带来第一段对话。'), 'empty-copy'),
       );
   }
   function renderStudy() {
@@ -142,7 +143,7 @@ export function mountGrowth(api) {
         c.refs.some((id) => a.sessions.some((s) => s.id === id)),
       )
       .sort(([, a], [, b]) => a.due.localeCompare(b.due));
-    $('#study-count').textContent = cards.length + ' 张温习卡';
+    $('#study-count').textContent = cards.length + copy(" study cards", ' 张温习卡');
     for (const [id, c] of cards.slice(0, 12)) {
       const due = new Date(c.due) <= new Date(),
         item = el('article', null, 'study-card'),
@@ -151,13 +152,13 @@ export function mountGrowth(api) {
         el(
           'small',
           due
-            ? '今日温习'
-            : '下次温习：' + new Date(c.due).toLocaleDateString('zh-CN'),
+            ? copy("Review today", '今日温习')
+            : copy("Next review: ", '下次温习：') + new Date(c.due).toLocaleDateString(language),
         ),
         el('h3', c.label),
       );
       const details = el('details'),
-        summary = el('summary', '试着先用自己的话讲一遍，再展开原文。');
+        summary = el('summary', copy("Try explaining it in your own words before you reveal the original.", '试着先用自己的话讲一遍，再展开原文。'));
       details.append(summary);
       const source = a.sessions.find((s) => c.refs.includes(s.id));
       if (source) {
@@ -165,16 +166,16 @@ export function mountGrowth(api) {
         details.append(
           el(
             'p',
-            quotes.join('\n') || '这段对话没有可展示的摘录，请打开来源索引。',
+            quotes.join('\n') || copy("No excerpt was saved. Open the source index.", '这段对话没有可展示的摘录，请打开来源索引。'),
           ),
-          btn('回到最初的对话', () => api.source(source)),
+          btn(copy("Read the original conversation", '回到最初的对话'), () => api.source(source)),
         );
       }
       item.append(details);
       for (const [rating, label] of [
-        ['again', '还需要重读'],
-        ['hard', '记得大概'],
-        ['good', '能独立讲清'],
+        ['again', copy("Read again", '还需要重读')],
+        ['hard', copy("Mostly remember", '记得大概')],
+        ['good', copy("Can explain it", '能独立讲清')],
       ])
         actions.append(
           btn(
@@ -187,7 +188,7 @@ export function mountGrowth(api) {
         );
       actions.append(
         btn(
-          '移出温习',
+          copy("Remove from study", '移出温习'),
           mutate((a) => {
             const cards = { ...a.cards };
             delete cards[id];
@@ -203,11 +204,11 @@ export function mountGrowth(api) {
       const empty = el('div', null, 'empty-copy');
       if (api.personal()) {
         empty.append(
-          el('p', '当时读懂的东西，隔了一段时间，还能用自己的话讲出来吗？'),
-          el('p', '打开星图中的知识点，将想要真正掌握的内容加入温习。'),
+          el('p', copy("Can you still explain an idea a week after it first made sense?", '当时读懂的东西，隔了一段时间，还能用自己的话讲出来吗？')),
+          el('p', copy("Open a concept in the atlas and add it to your study cards.", '打开星图中的知识点，将想要真正掌握的内容加入温习。')),
         );
       } else {
-        empty.append(el('p', '从你的对话开始，找回那些值得再学一次的知识。'));
+        empty.append(el('p', copy("Import your conversations to revisit something worth learning again.", '从你的对话开始，找回那些值得再学一次的知识。')));
       }
       list.append(empty);
     }
@@ -219,10 +220,10 @@ export function mountGrowth(api) {
     title.value = s.title;
     title.required = true;
     title.maxLength = 140;
-    title.setAttribute('aria-label', '对话标题');
+    title.setAttribute('aria-label', copy("Conversation title", '对话标题'));
     const date = el('input');
     date.type = 'date';
-    date.setAttribute('aria-label', '对话日期');
+    date.setAttribute('aria-label', copy("Conversation date", '对话日期'));
     date.value = s.date
       ? new Date(
           new Date(s.date).getTime() -
@@ -231,7 +232,7 @@ export function mountGrowth(api) {
           .toISOString()
           .slice(0, 10)
       : '';
-    const save = el('button', '保存修改', 'button quiet');
+    const save = el('button', copy("Save changes", '保存修改'), 'button quiet');
     save.type = 'submit';
     form.append(title, date, save);
     form.onsubmit = safe(async (e) => {
@@ -245,27 +246,27 @@ export function mountGrowth(api) {
         }),
       );
       $('#source-title').textContent = title.value;
-      $('#source-date').textContent = date.value || '日期未知';
-      api.toast('已更新对话');
+      $('#source-date').textContent = date.value || copy("Date unknown", '日期未知');
+      api.toast(copy("Conversation updated", '已更新对话'));
     });
     const notes = el('textarea');
     notes.rows = 3;
     notes.maxLength = 10000;
-    notes.placeholder = '如果今天重新读到这段话，我会有怎样的理解？';
-    notes.setAttribute('aria-label', '此刻的理解');
+    notes.placeholder = copy("What do you notice now that you missed the first time?", '如果今天重新读到这段话，我会有怎样的理解？');
+    notes.setAttribute('aria-label', copy("Reading notes", '此刻的理解'));
     notes.value = api.personal()?.notes?.[s.id] ?? '';
     const saveNote = btn(
-      '保存笔记',
+      copy("Save note", '保存笔记'),
       safe(async () => {
         const a = api.personal();
         await api.save({ ...a, notes: { ...a.notes, [s.id]: notes.value } });
-        api.toast('笔记已保存');
+        api.toast(copy("Note saved", '笔记已保存'));
       }),
     );
     const edit = el('details');
-    edit.append(el('summary', '编辑对话信息'), form);
+    edit.append(el('summary', copy("Edit conversation details", '编辑对话信息')), form);
     const block = el('section', null, 'source-tools');
-    block.append(el('h3', '此刻的理解'), notes, saveNote, edit);
+    block.append(el('h3', copy("Reading notes", '此刻的理解')), notes, saveNote, edit);
     $('#source-turns').append(block);
   }
   function nodeTools(node, container) {
@@ -273,7 +274,7 @@ export function mountGrowth(api) {
     const exists = api.personal()?.cards?.[node.id];
     container.append(
       btn(
-        exists ? '已加入温习' : '加入温习',
+        exists ? copy("Added to study", '已加入温习') : copy("Add to study", '加入温习'),
         mutate((a) => ({
           ...a,
           cards: {
@@ -314,23 +315,23 @@ export function mountGrowth(api) {
     renderArchive();
   };
   $('#backup-export').onclick = safe(() => {
-    if (!api.personal()) throw new Error('还没有可以备份的个人档案。');
+    if (!api.personal()) throw new Error(copy("Import a conversation before creating a backup.", '还没有可以备份的个人档案。'));
     download(
       backup(api.personal()),
       'memory-atlas-backup-' + new Date().toISOString().slice(0, 10) + '.json',
     );
-    api.toast('备份已下载，请妥善保存。');
+    api.toast(copy("Backup downloaded.", '备份已下载，请妥善保存。'));
   });
   let pendingRestore = null;
   $('#backup-file').onchange = safe(async (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    if (f.size > 80 * 1024 * 1024) throw new Error('备份超过 80 MB。');
+    if (f.size > 80 * 1024 * 1024) throw new Error(copy("This backup exceeds 80 MB.", '备份超过 80 MB。'));
     pendingRestore = validateBackup(await f.text());
     $('#restore-message').textContent =
-      '备份含 ' +
+      copy("This backup contains ", '备份含 ') +
       pendingRestore.sessions.length +
-      ' 段对话。恢复会替换当前档案，请先下载当前备份。';
+      copy(" conversations. Restoring it replaces the current archive. Download a backup first.", ' 段对话。恢复会替换当前档案，请先下载当前备份。');
     $('#restore-actions').hidden = false;
     e.target.value = '';
   });
@@ -343,7 +344,7 @@ export function mountGrowth(api) {
     await api.replace(pendingRestore);
     pendingRestore = null;
     $('#restore-actions').hidden = true;
-    api.toast('备份已恢复。');
+    api.toast(copy("Backup restored.", '备份已恢复。'));
     renderArchive();
   });
   $('#atlas-month').onchange = (e) => {
@@ -362,18 +363,18 @@ export function mountGrowth(api) {
         [api.reviewPeriod()]: $('#reflection-text').value,
       },
     });
-    api.toast('回顾已保存');
+    api.toast(copy("Reflection saved", '回顾已保存'));
   });
   $('#export-review').onclick = () => {
     const copy = [
-      '# 回声档案 · 回望来时的思路',
+      copy("# Memory Atlas · Looking back", '# 回声档案 · 回望来时的思路'),
       '',
       $('#review-content').innerText,
     ];
     const reflection = api.isPersonal()
       ? api.personal()?.reflections?.[api.reviewPeriod()]
       : null;
-    if (reflection) copy.push('', '## 写给此刻的自己', reflection);
+    if (reflection) copy.push('', copy("## A note to myself", '## 写给此刻的自己'), reflection);
     download(
       copy.join('\n'),
       'memory-atlas-review-' + api.reviewPeriod() + '.md',
@@ -442,7 +443,7 @@ export function mountGrowth(api) {
   $('#sync-enabled').onchange = (e) => {
     localStorage.setItem('atlas-sync-enabled', String(e.target.checked));
     api.toast(
-      e.target.checked ? '已允许此浏览器接收扩展采集' : '已暂停接收扩展采集',
+      e.target.checked ? copy("This browser can now receive conversations from the extension.", '已允许此浏览器接收扩展采集') : copy("Receiving conversations is paused.", '已暂停接收扩展采集'),
     );
   };
   // Extension bridge passes only validated messages from the exact same window/origin.
@@ -460,11 +461,11 @@ export function mountGrowth(api) {
         location.origin,
       );
     if (localStorage.getItem('atlas-sync-enabled') !== 'true') {
-      answer(false, '请在 Memory Atlas 的实时同步中开启接收');
+      answer(false, copy("Enable receiving in the live sync settings in Memory Atlas.", '请在 Memory Atlas 的实时同步中开启接收'));
       return;
     }
     if (busy || api.busy()) {
-      answer(false, '正在整理，请稍后重试');
+      answer(false, copy("An import is in progress. Try again shortly.", '正在整理，请稍后重试'));
       return;
     }
     if (
@@ -475,7 +476,7 @@ export function mountGrowth(api) {
       conversation.messages.length > 5000 ||
       JSON.stringify(conversation).length > 2e6
     ) {
-      answer(false, '对话格式或大小不受支持');
+      answer(false, copy("Unsupported conversation format or size", '对话格式或大小不受支持'));
       return;
     }
     busy = true;

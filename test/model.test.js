@@ -47,7 +47,7 @@ test('falls back only after an unsupported route and never follows redirects', a
       assert.match(url, /\/v1\//);
       return new Response('provider body might echo sensitive information', { status: 401 });
     },
-  }), /检查 API Key/);
+  }), /Check your API key/);
 });
 
 test('uses provider-specific request headers and reads native text responses', async () => {

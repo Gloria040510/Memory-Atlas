@@ -11,7 +11,7 @@ export function initialLanguage(): Language {
     const saved = localStorage.getItem(preferenceKey);
     if (saved === 'en' || saved === 'zh-CN') return saved;
   } catch { /* Storage may be disabled in a private or embedded browser. */ }
-  return navigator.language.toLowerCase().split('-')[0] === 'zh' ? 'zh-CN' : 'en';
+  return 'en';
 }
 
 export function rememberLanguage(language: Language) {

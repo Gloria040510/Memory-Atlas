@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#191914" />
     <meta
       name="description"
-      content="把 ChatGPT 对话按主题整理成星图，随时回看原文。"
+      content="Explore your ChatGPT conversations by topic and return to the words that started them."
     />
-    <title>回声档案 · Memory Atlas</title>
+    <title>Memory Atlas · A year in questions</title>
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="solstice.css" />
     <link rel="stylesheet" href="style.css" />
@@ -86,34 +86,34 @@
     </svg>
     <header class="site-header" id="top">
       <div class="header-content">
-        <a href="#top" class="brand" aria-label="回声档案首页"
+        <a href="#top" class="brand" aria-label="Memory Atlas home"
           ><span class="brand-mark"
             ><svg class="icon"><use href="#i-atlas" /></svg></span
-          ><span>回声档案</span></a
+          ><span>Memory Atlas</span></a
         >
-        <nav aria-label="主要导航">
+        <nav aria-label="Main navigation">
           <a href="#atlas" class="nav-link active" aria-current="location"
-            >星图</a
+            >Atlas</a
           >
-          <a href="#review" class="nav-link">回望</a>
-          <a href="december/" class="nav-link december-link"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>十二月来信</a>
-          <a href="#study" class="nav-link">温习</a>
-          <button class="nav-link" type="button" id="open-clips">摘句</button>
-          <button class="nav-link" type="button" id="open-questions">旧问</button>
+          <a href="#review" class="nav-link">Recap</a>
+          <a href="december/" class="nav-link december-link"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>Dear December</a>
+          <a href="#study" class="nav-link">Study</a>
+          <button class="nav-link" type="button" id="open-clips">Clippings</button>
+          <button class="nav-link" type="button" id="open-questions">Past questions</button>
         </nav>
         <div class="header-actions">
-          <button type="button" id="score-toggle" class="privacy-link" title="播放配乐《冬至夜曲》" aria-label="播放配乐《冬至夜曲》" aria-pressed="false">
+          <button type="button" id="score-toggle" class="privacy-link" title="Play Solstice Nocturne" aria-label="Play Solstice Nocturne" aria-pressed="false">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/></svg>
           </button>
           <button
             type="button"
             class="privacy-link"
             data-dialog="privacy-dialog"
-            aria-label="档案设置"
-            title="档案设置"
+            aria-label="Archive settings"
+            title="Archive settings"
           >
             <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg
-            ><span>档案</span>
+            ><span>Archive</span>
           </button>
           <button
             type="button"
@@ -121,7 +121,7 @@
             data-dialog="import-dialog"
           >
             <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg
-            >导入对话
+            >Import chats
           </button>
         </div>
       </div>
@@ -131,23 +131,23 @@
         <section
           id="atlas"
           class="page-shell"
-          aria-label="星图工作区"
+          aria-label="Atlas workspace"
           tabindex="-1"
         >
           <header class="workspace-heading">
-            <h1>我问过的世界</h1>
-            <button class="button quiet" type="button" id="model-open">AI 整理</button>
+            <h1>A year in questions</h1>
+            <button class="button quiet" type="button" id="model-open">Organize with AI</button>
           </header>
           <div class="atlas-panel">
             <div class="toolbar">
               <div class="toolbar-start">
-                <span class="dataset-label" id="sample-label">示例星图</span>
-                <select id="toggle-dataset" aria-label="选择对话档案" hidden>
-                  <option value="sample">示例星图</option>
-                  <option value="personal">我的星图</option>
+                <span class="dataset-label" id="sample-label">Sample atlas</span>
+                <select id="toggle-dataset" aria-label="Choose an archive" hidden>
+                  <option value="sample">Sample atlas</option>
+                  <option value="personal">My atlas</option>
                 </select>
-                <select id="atlas-month" aria-label="星图日期范围">
-                  <option value="30">最近 30 天</option>
+                <select id="atlas-month" aria-label="Atlas date range">
+                  <option value="30">Last 30 days</option>
                 </select>
               </div>
               <div class="tools">
@@ -157,15 +157,15 @@
                   ><input
                     id="search"
                     type="search"
-                    placeholder="寻找一个曾经想过的问题"
-                    aria-label="搜索星图"
+                    placeholder="Find a question"
+                    aria-label="Search the atlas"
                     autocomplete="off"
                 /></label>
-                <div class="view-control" aria-label="切换视图">
+                <div class="view-control" aria-label="Switch view">
                   <button type="button" data-view="map" aria-pressed="true">
                     <svg class="icon" aria-hidden="true">
                       <use href="#i-map" /></svg
-                    >星图
+                    >Atlas
                   </button>
                   <button
                     type="button"
@@ -174,7 +174,7 @@
                   >
                     <svg class="icon" aria-hidden="true">
                       <use href="#i-list" /></svg
-                    >时间轴
+                    >Timeline
                   </button>
                 </div>
               </div>
@@ -187,8 +187,8 @@
                     class="graph"
                     viewBox="0 0 900 514"
                     role="group"
-                    aria-label="对话主题图谱"
-                    aria-description="使用方向键旋转树身"
+                    aria-label="Map of conversation topics"
+                    aria-description="Use the arrow keys to rotate the tree"
                     tabindex="0"
                   ></svg>
                   <div id="timeline" class="timeline" hidden></div>
@@ -200,15 +200,15 @@
                     hidden
                   ></div>
                   <div class="plot-actions" id="plot-actions">
-                    <button type="button" class="motion-toggle" data-motion-toggle aria-label="星图动效" aria-pressed="true" title="暂停动效">
+                    <button type="button" class="motion-toggle" data-motion-toggle aria-label="Animate the atlas" aria-pressed="true" title="Pause animation">
                       <svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
                     </button>
                     <div class="zoom-controls">
                       <button
                         type="button"
                         data-zoom="minus"
-                        aria-label="缩小"
-                        title="缩小"
+                        aria-label="Zoom out"
+                        title="Zoom out"
                       >
                         <svg class="icon" aria-hidden="true">
                           <use href="#i-minus" />
@@ -216,8 +216,8 @@
                       ><button
                         type="button"
                         data-zoom="reset"
-                        aria-label="回到全景"
-                        title="回到全景"
+                        aria-label="Fit to view"
+                        title="Fit to view"
                       >
                         <svg class="icon" aria-hidden="true">
                           <use href="#i-reset" />
@@ -225,8 +225,8 @@
                       ><button
                         type="button"
                         data-zoom="plus"
-                        aria-label="放大"
-                        title="放大"
+                        aria-label="Zoom in"
+                        title="Zoom in"
                       >
                         <svg class="icon" aria-hidden="true">
                           <use href="#i-plus" />
@@ -236,11 +236,11 @@
                   </div>
                 </div>
                 <div class="atlas-foot">
-                  <div class="legend" id="legend" aria-label="节点图例">
-                    <span><i class="legend-topic"></i>主题</span
-                    ><span><i class="legend-concept"></i>知识点</span
-                    ><span><i class="legend-question"></i>问题</span
-                    ><span><i class="legend-memory"></i>对话</span>
+                  <div class="legend" id="legend" aria-label="Map legend">
+                    <span><i class="legend-topic"></i>Topics</span
+                    ><span><i class="legend-concept"></i>Concepts</span
+                    ><span><i class="legend-question"></i>Questions</span
+                    ><span><i class="legend-memory"></i>Conversations</span>
                   </div>
                   <span id="atlas-date"></span>
                 </div>
@@ -251,7 +251,7 @@
                 id="atlas-index"
               >
                 <div class="index-heading">
-                  <h2 id="index-title">主题</h2>
+                  <h2 id="index-title">Topics</h2>
                   <span id="index-count" aria-live="polite"></span>
                 </div>
                 <div id="topics"></div>
@@ -268,29 +268,29 @@
         aria-labelledby="review-title"
       >
         <header class="section-head">
-          <h2 id="review-title">回望来时的思路</h2>
+          <h2 id="review-title">Looking back</h2>
           <div class="review-controls">
-            <select id="review-month" aria-label="回望日期范围">
-              <option value="30">最近 30 天</option>
+            <select id="review-month" aria-label="Recap date range">
+              <option value="30">Last 30 days</option>
             </select>
             <button type="button" class="button quiet" id="export-review">
-              导出回顾
+              Export recap
             </button>
-            <a class="button quiet review-letter" href="december/#compose"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>写十二月来信</a>
+            <a class="button quiet review-letter" href="december/#compose"><svg class="icon" aria-hidden="true"><use href="#i-letter" /></svg>Write a December letter</a>
           </div>
         </header>
         <div id="review-content"></div>
         <div class="reflection" id="reflection" hidden>
-          <h3>写给此刻的自己</h3>
+          <h3>A note to myself</h3>
           <textarea
             id="reflection-text"
             rows="3"
             maxlength="10000"
-            aria-label="写给此刻的自己"
-            placeholder="有没有一个曾经深信不疑的观点，现在的你已经有了不同的答案？"
+            aria-label="A note to myself"
+            placeholder="What did you once believe that you see differently today?"
           ></textarea
           ><button type="button" class="button quiet" id="save-reflection">
-            保存回顾
+            Save reflection
           </button>
         </div>
       </section>
@@ -300,7 +300,7 @@
         aria-labelledby="study-title"
       >
         <header class="section-head">
-          <h2 id="study-title">温习</h2>
+          <h2 id="study-title">Study</h2>
           <span id="study-count"></span>
         </header>
         <div id="study-list"></div>
@@ -308,49 +308,49 @@
     </main>
     <dialog id="clips-dialog" aria-labelledby="clips-title">
       <div class="dialog-body">
-        <button type="button" class="icon-button close-dialog" aria-label="关闭">
+        <button type="button" class="icon-button close-dialog" aria-label="Close">
           <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
-        <h2 id="clips-title">值得留下的话</h2>
+        <h2 id="clips-title">Words worth keeping</h2>
         <div id="clip-list" class="clip-list"></div>
       </div>
     </dialog>
     <dialog id="questions-dialog" aria-labelledby="questions-title">
       <div class="dialog-body">
-        <button type="button" class="icon-button close-dialog" aria-label="关闭">
+        <button type="button" class="icon-button close-dialog" aria-label="Close">
           <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
-        <h2 id="questions-title">与过去的自己重逢</h2>
-        <p id="question-intro" class="question-intro">现在的你，还会这样问吗？</p>
+        <h2 id="questions-title">Questions I once asked</h2>
+        <p id="question-intro" class="question-intro">Would you ask it the same way today?</p>
         <div id="question-pick" class="question-pick" aria-live="polite"></div>
         <div class="dialog-actions">
-          <button type="button" class="button quiet" id="question-next">再翻一个</button>
+          <button type="button" class="button quiet" id="question-next">Another question</button>
         </div>
       </div>
     </dialog>
     <dialog id="model-dialog" aria-labelledby="model-title">
       <form id="model-form" class="dialog-body" autocomplete="off">
-        <button type="button" class="icon-button close-dialog" aria-label="关闭">
+        <button type="button" class="icon-button close-dialog" aria-label="Close">
           <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
-        <h2 id="model-title">重新梳理我的思考</h2>
+        <h2 id="model-title">Organize my archive</h2>
         <fieldset id="model-inputs" class="model-inputs">
-          <label>整理范围<select id="model-scope"></select></label>
+          <label>Date range<select id="model-scope"></select></label>
           <label>Base URL<input id="model-url" type="url" spellcheck="false" value="https://api.openai.com/v1" maxlength="500" /></label>
-          <label>模型名称<input id="model-name" type="text" spellcheck="false" maxlength="160" placeholder="输入模型服务商提供的 Model ID" /></label>
+          <label>Model name<input id="model-name" type="text" spellcheck="false" maxlength="160" placeholder="Enter your provider’s model ID" /></label>
           <label>API Key<input id="model-key" type="password" autocomplete="off" maxlength="500" spellcheck="false" /></label>
         </fieldset>
         <p id="model-status" class="form-message" role="status"></p>
         <div class="dialog-actions" id="model-actions">
-          <button type="submit" class="button primary" id="model-prepare">继续</button>
-          <button type="button" class="button quiet" id="model-test">测试连接</button>
-          <button type="button" class="button quiet" id="model-stop" hidden>停止请求</button>
+          <button type="submit" class="button primary" id="model-prepare">Continue</button>
+          <button type="button" class="button quiet" id="model-test">Test connection</button>
+          <button type="button" class="button quiet" id="model-stop" hidden>Stop request</button>
         </div>
         <section id="model-confirm" class="model-confirm" hidden>
           <p id="model-destination"></p>
           <div class="dialog-actions">
-            <button type="button" class="button primary" id="model-run">确认并开始整理</button>
-            <button type="button" class="button quiet" id="model-back">返回设置</button>
+            <button type="button" class="button primary" id="model-run">Confirm and organize</button>
+            <button type="button" class="button quiet" id="model-back">Back to settings</button>
           </div>
         </section>
       </form>
@@ -360,17 +360,17 @@
         <button
           class="icon-button close-dialog"
           type="button"
-          aria-label="关闭"
+          aria-label="Close"
         >
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
-        <h2 id="import-title">找回我的对话</h2>
+        <h2 id="import-title">Import conversations</h2>
         <div id="import-inputs">
-        <div class="period-control import-tabs" aria-label="导入方式">
+        <div class="period-control import-tabs" aria-label="Import method">
           <button type="button" data-import-mode="file" aria-pressed="true">
-            选择文件</button
+            Choose files</button
           ><button type="button" data-import-mode="paste" aria-pressed="false">
-            粘贴文本
+            Paste text
           </button>
         </div>
         <label id="drop-zone" class="drop-zone"
@@ -380,66 +380,66 @@
             accept=".zip,.json,.html,.htm,.txt,.md,.markdown"
             multiple
           /><svg class="icon"><use href="#i-upload" /></svg
-          ><strong id="file-title">将过去的对话带到这里</strong
-          ><span>点击选择文件，或直接拖入文件。</span>
-          <span>支持 ZIP、JSON、HTML、TXT、Markdown 格式。</span></label
+          ><strong id="file-title">Drop your conversations here</strong
+          ><span>Choose files or drag them here.</span>
+          <span>ZIP, JSON, HTML, TXT or Markdown</span></label
         >
         <label id="paste-zone" class="paste-zone" hidden
-          ><span>对话原文或 JSON</span
+          ><span>Conversation text or JSON</span
           ><textarea
             id="paste-input"
             rows="7"
-            placeholder="你：为什么有些知识明明学过，却无法在真正需要的时候想起来？&#10;ChatGPT：理解知识与能够主动提取知识，是两个不同的学习过程……"
+            placeholder="You: Why do I forget what I learned just when I need it?&#10;ChatGPT: Understanding something and recalling it are two different skills…"
           ></textarea>
         </label>
         <label class="paste-date" id="paste-date-zone" hidden
-          >补充对话日期（可选） <input type="date" id="paste-date"
+          >Conversation date (optional) <input type="date" id="paste-date"
         /></label>
         <details class="import-guide">
-          <summary>从 ChatGPT 导出完整历史</summary>
-          <p>在 ChatGPT 打开「设置 → 数据控制 → 导出数据」。收到下载通知后，把 ZIP 直接拖进来，或解压后选中对话 JSON。</p>
-          <a class="inline-link" href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noopener noreferrer">官方导出步骤</a>
-          <p>只想保存已打开的几段？在浏览器扩展里选中对话，点击「下载所选对话 JSON」。</p>
-          <a class="inline-link" href="memory-atlas-extension.zip" download>下载浏览器扩展</a>
+          <summary>Export your ChatGPT history</summary>
+          <p>In ChatGPT, open Settings → Data Controls → Export Data. When your download arrives, drop the ZIP here or unzip it and select the conversation JSON.</p>
+          <a class="inline-link" href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noopener noreferrer">Official export instructions</a>
+          <p>For just a few open chats, select them in the browser extension and choose “Download selected chats as JSON”.</p>
+          <a class="inline-link" href="memory-atlas-extension.zip" download>Download the browser extension</a>
         </details>
         <details class="import-guide" id="import-prompt-guide">
-          <summary>用提示词整理一段时间的对话</summary>
-          <p>把提示词发给新开的 ChatGPT 对话，默认回顾最近 30 天。可改首行的日期范围，等返回 JSON 后再粘贴或上传。</p>
-          <textarea id="import-prompt" rows="6" readonly aria-label="生成阶段回顾 JSON 的提示词"></textarea>
+          <summary>Make a recap for a specific period</summary>
+          <p>Paste the prompt into a new ChatGPT chat. It covers the last 30 days by default. Edit the first line to choose different dates, then paste or upload the resulting JSON here.</p>
+          <textarea id="import-prompt" rows="6" readonly aria-label="Prompt for a period recap in JSON"></textarea>
           <div class="dialog-actions">
-            <button type="button" class="button quiet" id="copy-import-prompt" disabled>复制提示词</button>
-            <a class="inline-link" href="import-prompt.txt" target="_blank" rel="noopener">打开提示词原文</a>
+            <button type="button" class="button quiet" id="copy-import-prompt" disabled>Copy prompt</button>
+            <a class="inline-link" href="import-prompt.en.txt" target="_blank" rel="noopener">Open full prompt</a>
           </div>
           <p id="import-prompt-status" role="status"></p>
         </details>
         </div>
-        <section id="import-picker" class="import-picker" aria-label="选择对话" hidden>
-          <label class="visually-hidden" for="import-search">寻找一段对话</label>
-          <input id="import-search" type="search" placeholder="寻找一段对话" autocomplete="off" />
+        <section id="import-picker" class="import-picker" aria-label="Select conversations" hidden>
+          <label class="visually-hidden" for="import-search">Find a conversation</label>
+          <input id="import-search" type="search" placeholder="Find a conversation" autocomplete="off" />
           <div class="import-picker-bar">
-            <label><input type="checkbox" id="import-select-all" /> <span id="import-select-label">全选</span></label>
+            <label><input type="checkbox" id="import-select-all" /> <span id="import-select-label">Select all</span></label>
             <output id="import-selection" aria-live="polite"></output>
           </div>
           <div id="import-rows" class="import-rows"></div>
           <div id="import-pages" class="dialog-actions" hidden>
-            <button type="button" class="button quiet" id="import-prev">上一页</button>
+            <button type="button" class="button quiet" id="import-prev">Previous</button>
             <span id="import-page"></span>
-            <button type="button" class="button quiet" id="import-next">下一页</button>
+            <button type="button" class="button quiet" id="import-next">Next</button>
           </div>
         </section>
         <label class="retention"
           ><input type="checkbox" id="retain-text" checked /><span
-            >保留对话原文<small>关闭后将仅保留索引，无法在档案中重新阅读完整对话。</small></span
+            >Keep original messages<small>Turn this off to save only the index. The full conversation will be unavailable in your archive.</small></span
           ></label
         >
         <p class="form-message" id="import-message" role="status"></p>
         <div class="dialog-actions import-actions">
           <button type="submit" class="button primary" id="import-submit">
-            选择想要保存的对话
+            Choose conversations to save
           </button>
-          <button type="button" class="button quiet" id="import-back" hidden>重新选择文件</button>
-          <a class="inline-link import-help" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">打开 ChatGPT</a>
-          <a class="inline-link import-help" href="walkthrough.html">查看导入演示</a>
+          <button type="button" class="button quiet" id="import-back" hidden>Choose different files</button>
+          <a class="inline-link import-help" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+          <a class="inline-link import-help" href="walkthrough.html">Watch import walkthrough</a>
         </div>
       </form>
     </dialog>
@@ -448,32 +448,33 @@
         <button
           class="icon-button close-dialog"
           type="button"
-          aria-label="关闭"
+          aria-label="Close"
         >
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
-        <h2 id="privacy-title">我的档案</h2>
-        <p>你的档案保存在当前浏览器中。使用 AI 整理时，仅按照你确认的范围向模型服务发送对话内容。</p>
+        <h2 id="privacy-title">My archive</h2>
+        <label class="archive-language">Language / 语言 <select id="site-language"><option value="en">English</option><option value="zh-CN">简体中文</option></select></label>
+        <p>Your archive lives in this browser. When you organize with AI, only the conversations you confirm are sent to your chosen model service.</p>
         <div id="privacy-summary" class="privacy-summary"></div>
         <div class="dialog-actions">
           <button type="button" class="button primary" id="archive-open">
-            管理对话与备份</button
+            Manage conversations and backups</button
           ><button type="button" class="button quiet" id="export-graph">
-            导出我的星图</button
+            Export my atlas</button
           ><button type="button" class="button quiet" data-dialog="sync-dialog">
-            设置实时同步</button
+            Set up live sync</button
           ><button type="button" class="button danger" id="clear-data">
-            清除本地档案
+            Clear local archive
           </button>
         </div>
         <div id="clear-confirm" hidden>
-          <p>此操作将删除当前浏览器中所有已导入的对话、索引和手动编辑内容。</p>
-          <p>如需日后找回，请先下载备份。</p>
+          <p>This deletes all imported conversations, indexes and edits from this browser.</p>
+          <p>Download a backup first if you want to restore them later.</p>
           <button type="button" class="button danger" id="confirm-clear">
-            确认清除
+            Clear archive
           </button>
           <button type="button" class="button quiet" id="cancel-clear">
-            取消
+            Cancel
           </button>
         </div>
         <p class="form-message" id="privacy-message" role="status"></p>
@@ -484,7 +485,7 @@
         <button
           class="icon-button close-dialog"
           type="button"
-          aria-label="关闭"
+          aria-label="Close"
         >
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
@@ -498,32 +499,32 @@
         <button
           type="button"
           class="icon-button close-dialog"
-          aria-label="关闭"
+          aria-label="Close"
         >
           ×
         </button>
-        <h2 id="archive-title">对话档案</h2>
+        <h2 id="archive-title">Conversation archive</h2>
         <div class="archive-tools">
           <input
             id="archive-search"
             type="search"
-            placeholder="搜索标题或原文"
-            aria-label="搜索对话原文"
-          /><button class="button quiet" id="archive-trash">回收站</button>
+            placeholder="Search titles or messages"
+            aria-label="Search original messages"
+          /><button class="button quiet" id="archive-trash">Trash</button>
         </div>
         <p id="archive-count" class="muted"></p>
         <div id="archive-list"></div>
         <div class="dialog-actions">
-          <button id="archive-prev" class="button quiet">上一页</button
-          ><button id="archive-next" class="button quiet">下一页</button>
+          <button id="archive-prev" class="button quiet">Previous</button
+          ><button id="archive-next" class="button quiet">Next</button>
         </div>
         <hr />
-        <h3>备份与迁移</h3>
-        <p class="muted">换一台电脑，也可以带走已经积累的对话、摘句与温习记录。</p>
+        <h3>Backup and restore</h3>
+        <p class="muted">Take your conversations, clippings and study history to another computer.</p>
         <div class="dialog-actions">
-          <button class="button primary" id="backup-export">下载备份</button
+          <button class="button primary" id="backup-export">Download backup</button
           ><label class="button quiet"
-            >恢复备份<input
+            >Restore backup<input
               id="backup-file"
               type="file"
               accept=".json"
@@ -533,8 +534,8 @@
         <div id="restore-actions" hidden>
           <p id="restore-message"></p>
           <button class="button danger" id="restore-confirm">
-            替换当前档案</button
-          ><button class="button quiet" id="restore-cancel">取消</button>
+            Replace current archive</button
+          ><button class="button quiet" id="restore-cancel">Cancel</button>
         </div>
       </div>
     </dialog>
@@ -543,33 +544,33 @@
         <button
           type="button"
           class="icon-button close-dialog"
-          aria-label="关闭"
+          aria-label="Close"
         >
           ×
         </button>
-        <h2 id="sync-title">让新的思考自然留下</h2>
-        <p class="sync-subtitle">实时同步</p>
+        <h2 id="sync-title">Sync new conversations</h2>
+        <p class="sync-subtitle">Live sync</p>
         <ol class="sync-steps">
           <li>
             <a href="memory-atlas-extension.zip" download class="inline-link"
-              >下载浏览器扩展</a
-            >，并解压安装文件。
+              >Download the browser extension</a
+            > and unzip the file.
           </li>
-          <li>打开浏览器扩展管理页面，开启开发者模式，选择「加载已解压的扩展程序」。</li>
+          <li>Open your browser’s extensions page, enable Developer mode and choose “Load unpacked”.</li>
           <li>
-            刷新 ChatGPT，在扩展中选择需要同步的对话，并在回声档案中开启接收。
+            Refresh ChatGPT, choose conversations in the extension, then enable receiving here.
           </li>
         </ol>
         <label class="retention"
           ><input type="checkbox" id="sync-enabled" /><span
-            >允许当前浏览器接收对话</span
+            >Allow this browser to receive conversations</span
           ></label
         >
         <p id="sync-status" class="form-message"></p>
         <details class="methods">
-          <summary>扩展采集范围</summary>
-          <p>只有你主动开启同步的对话中已经加载的文字，才会被接收。</p>
-          <p>档案页面关闭时，扩展最多暂存 20 段待同步对话。暂停某段对话的同步后，该对话尚未传输的内容将被清除。</p>
+          <summary>What the extension can read</summary>
+          <p>The extension reads loaded messages only in conversations you choose to sync.</p>
+          <p>With the archive closed, the extension queues up to 20 conversations. Pausing a conversation clears its unsent messages.</p>
         </details>
       </div>
     </dialog>
