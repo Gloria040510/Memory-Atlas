@@ -73,7 +73,7 @@ test('pasted Markdown preserves speaker order and explicit session dates', () =>
   assert.ok(rows[0].date < rows[1].date);
 });
 
-test('the public prompt example imports as a file or pasted JSON with date metadata', async () => {
+test('the retrospective prompt example imports as a labeled review with its date metadata', async () => {
   const prompt = await readFile(new URL('../dist/import-prompt.txt', import.meta.url), 'utf8');
   const sample = JSON.parse(prompt.slice(prompt.lastIndexOf('\n{')));
   const knownDate = '2026-09-20';
@@ -90,7 +90,9 @@ test('the public prompt example imports as a file or pasted JSON with date metad
   assert.equal(pasted[0].id, file[0].id);
   assert.notEqual(pasted[0].date, null);
   assert.equal(pasted[1].date, file[1].date);
-  assert.deepEqual(pasted[0].turns.map(turn => turn.role), ['user', 'assistant']);
+  assert.match(file[0].title, /^阶段回顾｜/);
+  assert.match(file[0].turns[0].text, /回顾区间：/);
+  assert.deepEqual(pasted[0].turns.map(turn => turn.role), ['assistant']);
   assert.equal(file[1].turns[0].text, '含引号 "以及"\n换行。');
   assert.throws(() => parseInput({ text: fence + 'json\n' + text.slice(0,-4) }), /JSON 格式不完整/);
 });
