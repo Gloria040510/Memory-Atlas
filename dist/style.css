@@ -523,23 +523,6 @@ select {
 .graph.panning .tree-grip {
   cursor: grabbing;
 }
-.graph.rotate-mode .tree-grip {
-  cursor: ew-resize;
-}
-.plot-actions button[data-rotate-toggle] {
-  display: inline-flex;
-  gap: 5px;
-  width: auto;
-  padding-inline: 8px;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  font-size: 0.8rem;
-}
-.motion-toggle[aria-pressed='true'][data-rotate-toggle] {
-  color: #211a13;
-  background: var(--gold);
-}
 .winter-hall {
   pointer-events: none;
 }

@@ -70,16 +70,10 @@ export class AtlasGraph {
     this.materials.append(glass);
     this.atmosphere = winterAtmosphere(svg);
     this.motionControl = element.closest('.plot')?.querySelector('[data-motion-toggle]');
-    const rotateControl = element.closest('.plot')?.querySelector('[data-rotate-toggle]');
-    rotateControl?.addEventListener('click', () => {
-      const rotating = element.classList.toggle('rotate-mode');
-      rotateControl.setAttribute('aria-pressed', String(rotating));
-      rotateControl.title = rotating ? '拖动树身旋转' : '开启旋转模式';
-    });
-    rotateControl?.addEventListener('keydown', (event) => {
+    element.addEventListener('keydown', (event) => {
       const steps = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
       const step = steps[event.key];
-      if (!step || !element.classList.contains('rotate-mode')) return;
+      if (!step || event.target !== element) return;
       event.preventDefault();
       this.rotate(...step);
       this.transform();
@@ -105,7 +99,7 @@ export class AtlasGraph {
       if (event.button !== 0 || this.drag || (event.target !== this.grip && !event.target.closest('.node'))) return;
       this.drag = {
         id: event.pointerId, x: event.clientX, y: event.clientY, started: false,
-        rotate: event.shiftKey || element.classList.contains('rotate-mode'),
+        translate: event.shiftKey,
       };
     });
     element.addEventListener('pointermove', (event) => {
@@ -120,11 +114,10 @@ export class AtlasGraph {
       const scale = element.getScreenCTM?.()?.a || 1;
       const dx = (event.clientX - this.drag.x) / scale;
       const dy = (event.clientY - this.drag.y) / scale;
-      if (this.drag.rotate) this.rotate(dx * 0.66, dy * 0.18);
-      else {
+      if (this.drag.translate) {
         this.x = Math.max(-285, Math.min(285, this.x + dx));
         this.y = Math.max(-175, Math.min(175, this.y + dy));
-      }
+      } else this.rotate(dx * 0.66, dy * 0.18);
       this.drag.x = event.clientX;
       this.drag.y = event.clientY;
       if (!this.cameraFrame) this.cameraFrame = requestAnimationFrame(() => {
