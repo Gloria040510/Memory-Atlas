@@ -257,12 +257,15 @@ export class TreeVolume {
     this.context.scale(density, density);
     this.wood = treeWood();
     this.particles = [...treeParticles(), ...this.wood.floorLights];
+    this.embers = this.wood.floorLights
+      .filter((point, index) => index % 6 === 0 && Math.hypot(point.x, point.z) < 268);
     this.sprites = colors.map((color, tone) => lightSprite(color, tone >= 2));
-    this.last = 0;
+    this.elapsed = 0;
   }
 
   setView(project) {
     if (!this.context) return;
+    this.project = project;
     this.foot = treeFootprint(project);
     this.projected = this.particles.map(point => ({ ...project(point), point }));
     this.projected.sort((a, b) => a.depth - b.depth);
@@ -281,18 +284,22 @@ export class TreeVolume {
     this.running = enabled;
     cancelAnimationFrame(this.frame);
     if (!enabled || !this.context) return;
+    let previous;
     const next = (time) => {
-      if (time - this.last >= 40) {
-        this.paint(time);
-        this.last = time;
+      previous ??= time;
+      if (time - previous >= 40) {
+        this.elapsed += Math.min(time - previous, 100);
+        previous = time;
+        this.paint();
       }
       if (this.running) this.frame = requestAnimationFrame(next);
     };
     this.frame = requestAnimationFrame(next);
   }
 
-  paint(time = this.last) {
+  paint() {
     if (!this.projected) return;
+    const time = this.elapsed;
     const ctx = this.context;
     const { x, y, radius, scale } = this.foot;
     ctx.clearRect(0, 0, width, height);
@@ -360,6 +367,19 @@ export class TreeVolume {
       ctx.drawImage(this.sprites[point.tone], x - diameter / 2, y - diameter / 2, diameter, diameter);
     }
     while (face < this.projectedWood.length) drawFace(this.projectedWood[face++]);
+    for (const ember of this.embers) {
+      const progress = (ember.phase / tau + time * (0.000057 + ember.size * 0.000036)) % 1;
+      const curve = Math.sin(progress * Math.PI);
+      const { x, y, scale } = this.project({
+        x: ember.x + Math.sin(ember.phase + progress * 4.4) * progress * 34,
+        y: ember.y - (52 + ember.size * 69) * progress,
+        z: ember.z + Math.cos(ember.phase + progress * 3.2) * progress * 27,
+      });
+      const diameter = (4.2 + ember.size * 2.3) * scale;
+      const shimmer = 0.76 + 0.24 * Math.sin(time * 0.004 + ember.phase * 2);
+      ctx.globalAlpha = curve * curve * shimmer * (0.46 + ember.alpha * 0.53);
+      ctx.drawImage(this.sprites[3], x - diameter / 2, y - diameter / 2, diameter, diameter);
+    }
     ctx.globalAlpha = 1;
   }
 }

@@ -131,6 +131,42 @@ export function letterFrame(svg, star) {
   return frame;
 }
 
+function hallLights(svg) {
+  const lights = svg('g', { class: 'winter-hall-lights' });
+  const candle = svg('radialGradient', { id: 'atlas-candle-glow' });
+  const reflection = svg('radialGradient', { id: 'atlas-candle-reflection' });
+  const moon = svg('radialGradient', { id: 'atlas-moon-air' });
+  for (const [gradient, color, stops] of [
+    [candle, '#f5a34a', [['0%', 0.7], ['24%', 0.37], ['62%', 0.09], ['100%', 0]]],
+    [reflection, '#eaa34d', [['0%', 0.25], ['30%', 0.14], ['100%', 0]]],
+    [moon, '#749bc9', [['0%', 0.22], ['32%', 0.14], ['100%', 0]]],
+  ]) {
+    for (const [offset, opacity] of stops)
+      gradient.append(svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }));
+  }
+  lights.append(candle, reflection, moon);
+  lights.append(svg('ellipse', {
+    class: 'winter-moon-air', cx: 581, cy: 113, rx: 65, ry: 42, fill: 'url(#atlas-moon-air)',
+  }));
+
+  // The larger glows sit over the foreground sconces in the palace plate.
+  for (const [index, [x, y, size, floorY]] of [
+    [20, 58, 15], [68, 300, 37, 438], [142, 325, 19, 409],
+    [760, 325, 19, 410], [828, 300, 38, 440], [884, 57, 14],
+  ].entries()) {
+    const timing = `--flame-speed:${2.3 + index * 0.49}s;--flame-delay:-${index * 1.17 + 0.7}s`;
+    lights.append(svg('ellipse', {
+      class: 'winter-candle-aura', cx: x, cy: y + 2, rx: size, ry: size * 1.2,
+      fill: 'url(#atlas-candle-glow)', style: timing,
+    }));
+    if (floorY) lights.append(svg('ellipse', {
+      class: 'winter-candle-reflection', cx: x, cy: floorY, rx: size * 0.55, ry: size * 1.48,
+      fill: 'url(#atlas-candle-reflection)', style: timing,
+    }));
+  }
+  return lights;
+}
+
 export function winterHall(svg) {
   const hall = svg('g', { class: 'winter-hall', 'aria-hidden': 'true', 'clip-path': 'url(#atlas-hall-crop)' });
   const crop = svg('clipPath', { id: 'atlas-hall-crop' });
@@ -147,6 +183,7 @@ export function winterHall(svg) {
       y: -42, width: 900, height: 556, preserveAspectRatio: 'none',
     }),
     svg('rect', { width: 900, height: 514, fill: 'url(#atlas-hall-shade)' }),
+    hallLights(svg),
   );
   for (let index = 0; index < 72; index++) {
     hall.append(svg('circle', {
@@ -210,20 +247,37 @@ export function treeTopper(svg, star) {
 
 
 export function winterAtmosphere(svg) {
-  const air = svg('g', { class: 'winter-atmosphere', 'aria-hidden': 'true' });
-  for (let index = 0; index < 36; index++) {
-    const near = index % 6 === 0;
+  const air = svg('g', { class: 'winter-atmosphere', 'aria-hidden': 'true', 'clip-path': 'url(#atlas-hall-crop)' });
+  for (let index = 0; index < 53; index++) {
+    const near = index % 7 === 0;
     const x = 19 + random('winter-x-' + index) * 862;
-    const y = 18 + random('winter-y-' + index) * 473;
-    const duration = 11 + random('winter-speed-' + index) * 15;
+    const y = 8 + random('winter-y-' + index) * 458;
+    const duration = (near ? 7 : 12) + random('winter-speed-' + index) * 15;
     const drift = 15 + random('winter-drift-' + index) * 31;
     air.append(svg('circle', {
       class: near ? 'snow-particle snow-near' : 'snow-particle',
       cx: x,
       cy: y,
-      r: near ? 2.5 : 0.8 + random('winter-size-' + index) * 0.8,
+      r: near ? 1.5 + random('winter-near-' + index) * 1.65 : 0.54 + random('winter-size-' + index) * 0.65,
       style: `--snow-duration: ${duration}s; --snow-delay: ${-duration * random('winter-phase-' + index)}s; --snow-drift: ${drift}px`,
     }));
+  }
+  const letter = svg('image', {
+    id: 'atlas-winter-letter', class: 'winter-letter-image',
+    href: 'media/december-wax-letter.webp', x: -25, y: -16, width: 50, height: 32,
+  });
+  const props = svg('defs');
+  props.append(letter);
+  air.append(props);
+  for (const [x, y, kind] of [[682, 212, 'near'], [232, 145, 'far']]) {
+    const anchor = svg('g', { transform: `translate(${x} ${y})` });
+    const flight = svg('g', { class: `winter-letter winter-letter-${kind}` });
+    for (const [cx, cy, r, opacity] of [[22, 6, 1.7, 0.8], [30, 8, 1.2, 0.56], [40, 15, 0.95, 0.39], [47, 15, 0.6, 0.27]]) {
+      flight.append(svg('circle', { class: 'winter-letter-dust', cx, cy, r, opacity }));
+    }
+    flight.append(svg('use', { href: '#atlas-winter-letter' }));
+    anchor.append(flight);
+    air.append(anchor);
   }
   return air;
 }

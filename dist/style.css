@@ -45,7 +45,9 @@ html {
 }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 55% 65%, #142139 0, #0b1221 32%, var(--page) 70%);
+  background:
+    radial-gradient(ellipse at 78% 90%, #72543721, transparent 40%),
+    radial-gradient(ellipse at 55% 65%, #142139 0, #0b1221 32%, var(--page) 70%);
   color: var(--ink);
   font: 430 1rem/1.64 var(--sans);
 }
@@ -572,21 +574,78 @@ select {
 .winter-atmosphere {
   pointer-events: none;
 }
+.winter-candle-aura,
+.winter-candle-reflection,
+.winter-moon-air {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.winter-candle-aura {
+  animation: winter-candle var(--flame-speed) linear var(--flame-delay) infinite;
+}
+.winter-candle-reflection {
+  animation: winter-reflection var(--flame-speed) linear var(--flame-delay) infinite;
+}
+.winter-moon-air {
+  animation: winter-moon-haze 13s ease-in-out -6s infinite alternate;
+}
+.winter-letter {
+  opacity: 0;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 0 8px #f5be7390);
+  animation: winter-letter-glide var(--letter-loop) ease-in-out var(--letter-delay) infinite;
+}
+.winter-letter-near {
+  --letter-loop: 27s;
+  --letter-delay: -7.5s;
+  --letter-depth: 1;
+  --letter-peak: .83;
+}
+.winter-letter-far {
+  --letter-loop: 36s;
+  --letter-delay: -12s;
+  --letter-depth: .55;
+  --letter-peak: .45;
+}
+.winter-letter-dust {
+  fill: #ffdda0;
+}
 .snow-particle {
-  fill: #f5ead4;
+  fill: #eff4fc;
   opacity: 0.34;
   animation: winter-snow var(--snow-duration, 15s) linear var(--snow-delay, 0s) infinite;
 }
 .snow-near {
-  fill: #f3dcaa;
-  filter: blur(0.65px);
+  fill: #fff0d2;
+  filter: blur(0.85px);
 }
-.graph.motion-paused .fir-particles,
-.graph.motion-paused .winter-lights circle,
-.graph.motion-paused .snow-particle,
-.graph.motion-paused .tree-star,
-.graph.motion-paused .node-halo {
+.graph:is(.motion-paused, .scene-outside) :is(
+  .fir-particles, .winter-lights circle, .snow-particle, .tree-star,
+  .node-halo, .winter-candle-aura, .winter-candle-reflection, .winter-moon-air, .winter-letter
+) {
   animation-play-state: paused;
+}
+@keyframes winter-candle {
+  0%, 100% { opacity: .78; transform: scale(1, 1); }
+  18%, 66% { opacity: .56; transform: scale(.9, .92); }
+  32%, 81% { opacity: .91; transform: scale(1.07, 1.13); }
+  47% { opacity: .69; transform: scale(.96, 1.02); }
+}
+@keyframes winter-reflection {
+  0%, 100% { opacity: .69; transform: scale(1, 1.04); }
+  18%, 66% { opacity: .32; transform: scale(.86, .89); }
+  32%, 81% { opacity: .83; transform: scale(1.12, 1.13); }
+  47% { opacity: .49; transform: scale(.94, .95); }
+}
+@keyframes winter-moon-haze {
+  from { opacity: .38; transform: scale(.91); }
+  to { opacity: .92; transform: scale(1.16, 1.05); }
+}
+@keyframes winter-letter-glide {
+  0%, 8% { opacity: 0; transform: translate(49px, 28px) rotate(-15deg) scale(calc(var(--letter-depth) * .75)); }
+  20% { opacity: var(--letter-peak); transform: translate(18px, 10px) rotate(-1deg) scale(var(--letter-depth)); }
+  36% { opacity: var(--letter-peak); transform: translate(-16px, -18px) rotate(12deg) scale(var(--letter-depth)); }
+  50%, 100% { opacity: 0; transform: translate(-67px, -35px) rotate(-12deg) scale(calc(var(--letter-depth) * .74)); }
 }
 @keyframes winter-light {
   from { opacity: 0.22; }
@@ -597,9 +656,9 @@ select {
   to { filter: brightness(1.35); }
 }
 @keyframes winter-snow {
-  0% { transform: translate(0, -26px); opacity: 0; }
-  18%, 82% { opacity: 0.48; }
-  100% { transform: translate(var(--snow-drift, 25px), 75px); opacity: 0; }
+  0% { transform: translate(0, -42px); opacity: 0; }
+  18%, 82% { opacity: 0.49; }
+  100% { transform: translate(var(--snow-drift, 25px), 108px); opacity: 0; }
 }
 .tree-ground {
   fill: #7d725c;

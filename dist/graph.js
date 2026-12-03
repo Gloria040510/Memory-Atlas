@@ -139,6 +139,7 @@ export class AtlasGraph {
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         this.visible = entry.isIntersecting;
+        element.classList.toggle('scene-outside', !this.visible);
         this.volume.animate(this.motion && this.visible);
       }).observe(element);
     }

@@ -412,10 +412,10 @@ export function mountGrowth(api) {
       })
       .join('\n');
     svg.prepend(style);
-    const backdrop = svg.querySelector('.winter-hall-image');
-    if (backdrop) {
+    const imageAssets = [...svg.querySelectorAll('.winter-hall-image, .winter-letter-image')];
+    await Promise.all(imageAssets.map(async (asset) => {
       try {
-        const response = await fetch(backdrop.getAttribute('href'));
+        const response = await fetch(asset.getAttribute('href'));
         if (!response.ok) throw new Error();
         const file = await response.blob();
         const image = file.type === 'image/webp' ? file : file.slice(0, file.size, 'image/webp');
@@ -425,11 +425,11 @@ export function mountGrowth(api) {
           reader.onerror = reject;
           reader.readAsDataURL(image);
         });
-        backdrop.setAttribute('href', data);
+        asset.setAttribute('href', data);
       } catch {
-        backdrop.remove();
+        asset.remove();
       }
-    }
+    }));
     download(
       new XMLSerializer().serializeToString(svg),
       'memory-atlas-graph.svg',
