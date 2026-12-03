@@ -114,10 +114,14 @@ function session({ id, title, date, turns, source }) {
 }
 
 export function fromJSON(input) {
-  const data =
-    typeof input === 'string'
-      ? JSON.parse(input.replace(/^\uFEFF/, ''))
-      : input;
+  let data = input;
+  if (typeof input === 'string') {
+    try {
+      data = JSON.parse(input.replace(/^\uFEFF/, ''));
+    } catch {
+      throw new Error('JSON 格式不完整。请复制整个 JSON（包括开头和结尾），或重新下载对话文件。');
+    }
+  }
   let chats = Array.isArray(data)
     ? data
     : (data?.conversations ?? data?.chats ?? [data]);
@@ -312,18 +316,20 @@ export function fromHTML(input) {
   return fromText(htmlText(safe.replace(/<h1\b[^>]*>/gi, '\n# ')));
 }
 
-export function parseInput({ name, text }) {
+export function parseInput({ name, text, date }) {
   const type = name?.split('.').pop()?.toLowerCase();
-  if (type === 'json') return fromJSON(text);
-  if (type === 'html' || type === 'htm') return fromHTML(text);
-  if (!name && /^\s*[\[{]/.test(text)) {
-    try {
-      return fromJSON(text);
-    } catch {
-      /* Treat ordinary pasted prose as text. */
-    }
-  }
-  if (!name && /^\s*<(!doctype|html|div|article)\b/i.test(text))
-    return fromHTML(text);
-  return fromText(text);
+  const input = compact(text);
+  const fence = /^(\x60{3,}|~{3,})[ \t]*(json)?[ \t]*\n([\s\S]*?)\n[ \t]*\1[ \t]*$/i.exec(input);
+  const body = (fence?.[3] ?? input).trim();
+  const json = /^(?:\{\s*"|\[\s*[\{\]])/.test(body);
+  const tagged = Boolean(fence?.[2]) || /^(?:\x60{3,}|~{3,})[ \t]*json\b/i.test(input);
+  let rows;
+  if (type === 'html' || type === 'htm' || (!name && /^<(!doctype|html|div|article)\b/i.test(input)))
+    rows = fromHTML(input);
+  else if (type === 'json' || json || tagged)
+    rows = fromJSON(body);
+  else
+    rows = fromText(input);
+  const fallbackDate = dateValue(date);
+  return fallbackDate ? rows.map(row => row.date ? row : { ...row, date: fallbackDate }) : rows;
 }

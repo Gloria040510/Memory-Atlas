@@ -52,7 +52,11 @@ python -m http.server 8010 --bind 127.0.0.1 --directory dist
 
 导入支持分片导出。ZIP 上限为 512 MB，会跳过附件，读取的对话文字合计上限为 80 MB。单个普通文本文件上限为 80 MB。
 
-也可以用 Chrome / Edge 扩展勾选已打开的 ChatGPT 对话，或按单段对话开启持续同步。扩展只读取标签页里已加载的文字。自行部署时，在扩展里替换目标站点域名。 [扩展安装和采集边界](extension/README.md)
+完整历史可在 ChatGPT 的「设置 → 数据控制 → 导出数据」申请。收到 ZIP 后可以直接上传，也可以解压后选择对话 JSON。[OpenAI 数据导出说明](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
+
+只想保存几段已经打开的对话，可以在 Chrome / Edge 扩展里勾选，再点「下载所选对话 JSON」。文件会下载到当前设备，可在站内上传。扩展也支持直接导入和按单段持续同步，读取范围为标签页里已加载的文字。自行部署时，在扩展里替换目标站点域名。[扩展安装与使用](extension/README.md)
+
+没有导出文件时，在站内「导入对话」里复制[备用提示词](dist/import-prompt.txt)，发到想保存的 ChatGPT 对话中。把返回的 JSON 原样粘到「粘贴文本」，也可以保存成 .json 上传。日期未知时保留空值，可以在导入前补充或在「所有时间」里查看。
 
 ## 用自己的模型整理
 

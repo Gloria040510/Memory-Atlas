@@ -1443,6 +1443,17 @@ textarea,
 .import-help {
   font-size: 0.86rem;
 }
+.import-guide {
+  margin-top: 9px;
+  padding: 7px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.import-guide summary { color: var(--gold); }
+.import-guide p { margin: 7px 0; }
+.import-guide textarea { width: 100%; resize: vertical; }
+.import-guide p:empty { display: none; }
 .inline-link {
   color: var(--gold);
   text-decoration: underline;

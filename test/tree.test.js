@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { treePositions, treeLabels } from '../dist/tree-scene.js';
-import { treeProjector, treeParticles, ornamentPosition } from '../dist/tree-volume.js';
+import { treeProjector, treeParticles, ornamentPosition, treeWood } from '../dist/tree-volume.js';
 
 test('turning the tree moves an ornament from the near side to the far side', () => {
   const view = { x: 35, y: -20, zoom: 1.22, yaw: 0, pitch: 0 };
@@ -22,6 +22,15 @@ test('fir geometry has particles on all sides and along the full crown', () => {
     assert.ok(particles.some(point => point.z * sign > 150 && point.y > 350));
     assert.ok(particles.some(point => point.x * sign > 15 && point.y < 150));
   }
+});
+
+test('the trunk reaches the floor and roots extend around it', () => {
+  const vertices = treeWood().flatMap(face => face.vertices);
+  assert.ok(vertices.some(point => point.y < 380));
+  assert.ok(vertices.some(point => point.y > 445 && point.x > 65));
+  assert.ok(vertices.some(point => point.y > 445 && point.x < -65));
+  assert.ok(vertices.some(point => point.y > 445 && point.z > 65));
+  assert.ok(vertices.some(point => point.y > 445 && point.z < -65));
 });
 
 test('the Christmas tree gives every visible node a stable spot at full density', () => {

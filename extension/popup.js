@@ -14,8 +14,15 @@ update().catch(e=>document.querySelector('#status').textContent=e.message);
 
 const openChats = document.querySelector('#open-chats');
 const importOpen = document.querySelector('#import-open');
+const exportOpen = document.querySelector('#export-open');
 const batchStatus = document.querySelector('#batch-status');
 const checkedTabs = () => [...openChats.querySelectorAll('input:checked')].map((input) => Number(input.value));
+let busy = false;
+
+function updateBatchButtons() {
+  const count = checkedTabs().length;
+  importOpen.disabled = exportOpen.disabled = busy || !count || count > 20;
+}
 
 async function listOpenChats() {
   const tabs = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
@@ -26,35 +33,56 @@ async function listOpenChats() {
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.value = tab.id;
+    check.checked = tab.active;
     row.append(check, document.createTextNode(tab.title || 'ChatGPT 对话'));
     openChats.append(row);
   }
   if (!chats.length) openChats.textContent = '先在 ChatGPT 打开要导入的对话。';
-  importOpen.disabled = true;
+  updateBatchButtons();
 }
 
 openChats.addEventListener('change', () => {
   const count = checkedTabs().length;
-  importOpen.disabled = !count || count > 20;
+  updateBatchButtons();
   batchStatus.textContent = count > 20 ? '每次最多选 20 段。' : '';
 });
-importOpen.addEventListener('click', async () => {
+function downloadConversations(conversations) {
+  const blob = new Blob([JSON.stringify({ conversations }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'memory-atlas-conversations.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+async function readSelected(exportFile) {
   const tabs = checkedTabs();
-  if (!tabs.length || tabs.length > 20) return;
-  importOpen.disabled = true;
+  if (busy || !tabs.length || tabs.length > 20) return;
+  busy = true;
+  updateBatchButtons();
   batchStatus.textContent = '正在读取已加载的对话…';
   try {
-    const result = await chrome.runtime.sendMessage({ type: 'IMPORT_OPEN', tabs });
-    batchStatus.textContent = result.ok
-      ? (result.queued ? '已进入同步队列 ' : '已导入 ') + result.count + ' 段。' +
-        (result.errors?.length ? '\n' + result.errors.join('\n') : '')
-      : result.error;
-    if (result.ok) await listOpenChats();
-    await update();
+    const result = await chrome.runtime.sendMessage({ type: exportFile ? 'EXPORT_OPEN' : 'IMPORT_OPEN', tabs });
+    if (!result.ok) {
+      batchStatus.textContent = result.error;
+      return;
+    }
+    if (exportFile) {
+      downloadConversations(result.conversations);
+      batchStatus.textContent = '已下载 ' + result.conversations.length + ' 段。';
+    } else {
+      batchStatus.textContent = (result.queued ? '已进入同步队列 ' : '已导入 ') + result.count + ' 段。';
+      await update();
+    }
+    if (result.errors?.length) batchStatus.textContent += '\n' + result.errors.join('\n');
   } catch {
     batchStatus.textContent = '对话读取失败。刷新 ChatGPT 后可再试一次。';
   } finally {
-    importOpen.disabled = !checkedTabs().length;
+    busy = false;
+    updateBatchButtons();
   }
-});
+}
+importOpen.addEventListener('click', () => readSelected(false));
+exportOpen.addEventListener('click', () => readSelected(true));
 listOpenChats().catch(() => { batchStatus.textContent = '无法列出已打开的对话。'; });

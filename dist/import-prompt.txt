@@ -1,0 +1,18 @@
+请把本对话里你能看到的、在这条指令之前的用户消息和 ChatGPT 回复，整理成回声档案可导入的 JSON。若我另外粘贴了一份聊天记录，只整理那份记录；若里面有多段对话，按对话分开。
+
+保留消息的先后顺序和原文。用户的 role 写 "user"，ChatGPT 的 role 写 "assistant"，每条消息的 content 是字符串。不要写入这条指令、隐藏信息或你看不到的历史。原文里有引号、换行、代码时请按 JSON 规范转义。只有能确认日期才写 YYYY-MM-DD，否则用 null。
+
+只输出完整、合法的 JSON，可以放在一个 JSON 代码块中。不要输出解释、注释或省略号，不要把下面的示例文字当作聊天记录。内容太长时，先问我要保留哪些范围。
+
+{
+  "conversations": [
+    {
+      "title": "对话标题",
+      "date": null,
+      "messages": [
+        { "role": "user", "content": "用户消息原文" },
+        { "role": "assistant", "content": "ChatGPT 回复原文" }
+      ]
+    }
+  ]
+}

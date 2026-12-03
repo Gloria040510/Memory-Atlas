@@ -86,9 +86,79 @@ export function treeParticles() {
   return points;
 }
 
+export function treeWood() {
+  const surfaces = [];
+  const rand = seeded(27421);
+  const sides = 9;
+  function tube(rings) {
+    const grain = Array.from({ length: sides }, () => (rand() - 0.5) * 24);
+    for (let row = 1; row < rings.length; row++) {
+      for (let side = 0; side < sides; side++) {
+        const next = (side + 1) % sides;
+        const taper = row / (rings.length - 1);
+        const vertices = [rings[row - 1][side], rings[row - 1][next], rings[row][next], rings[row][side]];
+        const [a, b, , d] = vertices;
+        const edge = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+        const along = { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z };
+        const nx = along.y * edge.z - along.z * edge.y;
+        const ny = along.z * edge.x - along.x * edge.z;
+        const nz = along.x * edge.y - along.y * edge.x;
+        const light = Math.max(0, (-nx * 0.42 - ny * 0.79 + nz * 0.44) / Math.max(1e-8, Math.hypot(nx, ny, nz)));
+        const bump = grain[side] + (rand() - 0.5) * 15;
+        const warm = 0.64 + light * 0.53 + taper * 0.13;
+        const color = `rgb(${Math.round(112 * warm + bump)},${Math.round(77 * warm + bump * 0.7)},${Math.round(48 * warm + bump * 0.48)})`;
+        surfaces.push({ vertices, color });
+      }
+    }
+  }
+  const ring = (position, cross, radius, yRadius) =>
+    Array.from({ length: sides }, (_, side) => {
+      const angle = side * tau / sides;
+      const ridge = radius * (1 + 0.085 * Math.sin(side * 4.63));
+      return {
+        x: position.x + Math.cos(angle) * ridge * cross.x,
+        y: position.y + Math.sin(angle) * yRadius,
+        z: position.z + Math.cos(angle) * ridge * cross.z,
+      };
+    });
+
+  // Vertical bark rings broaden where the trunk meets the floor.
+  const centerline = [[-3, 330, -5, 0.4], [-4, 352, -3, 3], [-3, 379, 0, 6], [1, 401, 2, 8], [2, 425, 0, 10], [-1, 440, 0, 15], [0, 447, 0, 18]];
+  tube(centerline.map(([x, y, z, radius]) =>
+    Array.from({ length: sides }, (_, side) => {
+      const angle = side * tau / sides;
+      const ridge = radius * (1 + 0.27 * Math.sin(side * 4.63 + y * 0.035));
+      return { x: x + Math.cos(angle) * ridge, y, z: z + Math.sin(angle) * ridge };
+    }),
+  ));
+
+  // Each root has its own bend and taper. Its flatter final rings follow the floor.
+  for (let index = 0; index < 9; index++) {
+    const angle = index * tau / 9 + (rand() - 0.5) * 0.39;
+    const length = 48 + rand() * 64;
+    const bend = (rand() - 0.5) * 0.66;
+    const thickness = 7.5 + rand() * 5.5;
+    const rings = [];
+    for (let step = 0; step <= 9; step++) {
+      const t = step / 9;
+      const bearing = angle + bend * Math.sin(Math.PI * t);
+      const distance = 10 + t * length;
+      const radius = 0.45 + thickness * (1 - t) ** 1.68;
+      const center = {
+        x: Math.cos(bearing) * distance,
+        z: Math.sin(bearing) * distance,
+        y: 448 - 12 * (1 - t) ** 2.9 - 1.2 * Math.sin(t * 8 + index),
+      };
+      rings.push(ring(center, { x: -Math.sin(bearing), z: Math.cos(bearing) }, radius, radius * 0.72));
+    }
+    tube(rings);
+  }
+  return surfaces;
+}
+
 // The shadow is rendered separately so the palace's artwork stays immobile.
 export function treeFootprint(project) {
-  const base = project({ x: 0, y: 445, z: 0 });
+  const base = project({ x: 0, y: 452, z: 0 });
   return { ...base, radius: 211 * base.scale };
 }
 
@@ -100,6 +170,10 @@ export function treeOutline(project) {
       const angle = i * tau / 12;
       points.push(project({ x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius }));
     }
+  }
+  for (let i = 0; i < 12; i++) {
+    const angle = i * tau / 12;
+    points.push(project({ x: Math.cos(angle) * 115, y: 451, z: Math.sin(angle) * 115 }));
   }
   points.sort((a, b) => a.x - b.x || a.y - b.y);
   const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -139,6 +213,7 @@ export class TreeVolume {
     canvas.height = height * density;
     this.context.scale(density, density);
     this.particles = treeParticles();
+    this.wood = treeWood();
     this.sprites = colors.map((color, tone) => lightSprite(color, tone >= 2));
     this.last = 0;
   }
@@ -148,6 +223,11 @@ export class TreeVolume {
     this.foot = treeFootprint(project);
     this.projected = this.particles.map(point => ({ ...project(point), point }));
     this.projected.sort((a, b) => a.depth - b.depth);
+    this.projectedWood = this.wood.map(({ vertices, color }) => {
+      const points = vertices.map(project);
+      const depth = points.reduce((sum, point) => sum + point.depth, 0) / points.length;
+      return { points, color, depth };
+    }).sort((a, b) => a.depth - b.depth);
     this.paint();
   }
 
@@ -179,13 +259,26 @@ export class TreeVolume {
     ctx.fillStyle = shadow;
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
+    let face = 0;
+    const drawFace = ({ points, color }) => {
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
     for (const { x, y, depth, scale, point } of this.projected) {
+      while (face < this.projectedWood.length && this.projectedWood[face].depth < depth)
+        drawFace(this.projectedWood[face++]);
       const near = Math.max(0, Math.min(1, 0.52 + depth * 0.0027));
       const twinkle = point.tone >= 2 ? 0.79 + 0.21 * Math.sin(time * 0.00145 + point.phase) : 0.95;
       const diameter = point.size * scale * (point.tone === 4 ? 9 : point.tone >= 2 ? 5.5 : 3.5);
       ctx.globalAlpha = point.alpha * (0.29 + 0.71 * near) * twinkle;
       ctx.drawImage(this.sprites[point.tone], x - diameter / 2, y - diameter / 2, diameter, diameter);
     }
+    while (face < this.projectedWood.length) drawFace(this.projectedWood[face++]);
     ctx.globalAlpha = 1;
   }
 }

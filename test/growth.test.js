@@ -123,6 +123,29 @@ test('extension enforces per-conversation consent, retries queue and clears paus
  deliver=true;assert.equal((await call({type:'FLUSH'})).ok,true);assert.equal(sent.length,1);assert.equal(Object.keys(storage.pending).length,0);
  deliver=false;await call({type:'CAPTURE',conversation},sender);await call({type:'TOGGLE',id:'abc',enabled:false});assert.equal(Object.keys(storage.pending).length,0);assert.equal(storage.enabled.abc,undefined);
 });
+test('extension exports only the selected loaded chat as a JSON-compatible snapshot', async () => {
+  let handler;
+  const requested = [];
+  const conversation = { id: 'saved-chat', title: 'Test', date: '2026-12-03',
+    source: 'live', messages: [{ role: 'user', text: 'What should I keep?' }] };
+  const chrome = {
+    runtime: { getURL: path => 'chrome-extension://test/' + path, onMessage: { addListener: fn => handler = fn } },
+    tabs: {
+      query: async () => [{ id: 6, url: 'https://chatgpt.com/c/saved-chat' }, { id: 7, url: 'https://chatgpt.com/' }],
+      sendMessage: async (tab, message) => { requested.push([tab, message.type]); return { conversation }; },
+    },
+  };
+  vm.runInNewContext(await readFile(new URL('../extension/background.js', import.meta.url), 'utf8'), { chrome });
+  const run = (url) => new Promise(resolve => handler({ type: 'EXPORT_OPEN', tabs: [6, 7] }, { url }, resolve));
+  assert.equal((await run('https://chatgpt.com/c/saved-chat')).ok, false);
+  const result = await run('chrome-extension://test/popup.html');
+  assert.equal(result.ok, true);
+  assert.equal(result.conversations.length, 1);
+  assert.equal(result.conversations[0].id, conversation.id);
+  assert.equal(result.conversations[0].date, null);
+  assert.equal(result.errors.length, 1);
+  assert.deepEqual(requested, [[6, 'SNAPSHOT_OPEN']]);
+});
 test('worker import is idempotent and preserves manual date and title on updates',async()=>{
  let onMessage,posted;globalThis.self={addEventListener:(type,fn)=>onMessage=fn,postMessage:result=>posted=result};
  await import('../dist/worker.js');

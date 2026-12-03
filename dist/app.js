@@ -612,11 +612,11 @@ function openDialog(id) {
 
 function setDataset(which) {
   state.dataset = which;
-  state.period =
-    which === 'personal'
-      ? (monthsFor(active() ?? { sessions: [] })[0] ?? 'all')
-      : '30';
-  state.review = state.period === 'all' ? '30' : state.period;
+  if (which === 'personal') {
+    const archive = active() ?? { sessions: [] };
+    state.period = archive.sessions.some(row => !row.date) ? 'all' : monthsFor(archive)[0] ?? 'all';
+  } else state.period = '30';
+  state.review = state.period;
   state.topic = null;
   state.selected = null;
   state.search = '';
@@ -658,12 +658,7 @@ function importInputs() {
       ? files
       : input
         ? [
-            {
-              text:
-                ($('#paste-date').value
-                  ? '日期：' + $('#paste-date').value + '\n'
-                  : '') + input,
-            },
+            { text: input, date: $('#paste-date').value },
           ]
         : []
   );
@@ -683,6 +678,33 @@ async function expandImports(inputs) {
 
 const importPicker = mountImportPicker();
 const importDialog = $('#import-dialog');
+const promptGuide = $('#import-prompt-guide');
+const promptText = $('#import-prompt');
+const copyPrompt = $('#copy-import-prompt');
+const promptStatus = $('#import-prompt-status');
+promptGuide.addEventListener('toggle', async () => {
+  if (!promptGuide.open || promptText.value) return;
+  try {
+    const response = await fetch(new URL('./import-prompt.txt', import.meta.url));
+    if (!response.ok) throw new Error();
+    promptText.value = await response.text();
+    copyPrompt.disabled = false;
+    promptStatus.textContent = '';
+  } catch {
+    promptStatus.textContent = '暂时无法读取提示词，可打开下方的提示词原文。';
+  }
+});
+copyPrompt.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(promptText.value);
+    promptStatus.textContent = '提示词已复制。';
+  } catch {
+    promptText.focus();
+    promptText.select();
+    promptStatus.textContent = '已选中提示词，可以手动复制。';
+  }
+});
+
 function resetImportSelection() {
   importSelection = undefined;
   importPicker.forget();
@@ -963,11 +985,6 @@ mountModelAnalysis({
   },
   toast,
 });
-$('#paste-date').value = new Date(
-  Date.now() - new Date().getTimezoneOffset() * 60000,
-)
-  .toISOString()
-  .slice(0, 10);
 render(true);
 try {
   state.archive = await readArchive();

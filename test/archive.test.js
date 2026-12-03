@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { assemble, cluster, profileSession } from '../dist/analysis.js';
 import { sampleArchive } from '../dist/demo.js';
-import { fromHTML, fromJSON, fromText } from '../dist/importers.js';
+import { fromHTML, fromJSON, fromText, parseInput } from '../dist/importers.js';
 
 const message = (role, text) => ({
   author: { role },
@@ -70,6 +71,28 @@ test('pasted Markdown preserves speaker order and explicit session dates', () =>
     ],
   );
   assert.ok(rows[0].date < rows[1].date);
+});
+
+test('the public prompt example imports as a file or pasted JSON with date metadata', async () => {
+  const prompt = await readFile(new URL('../dist/import-prompt.txt', import.meta.url), 'utf8');
+  const sample = JSON.parse(prompt.slice(prompt.lastIndexOf('\n{')));
+  const knownDate = '2026-09-20';
+  sample.conversations.push({
+    title: '已知日期',
+    date: knownDate,
+    messages: [{ role: 'user', content: '含引号 "以及"\n换行。' }],
+  });
+  const text = JSON.stringify(sample);
+  const fence = String.fromCharCode(96).repeat(3);
+  const pasted = parseInput({ text: fence + 'json\n' + text + '\n' + fence, date: '2026-10-17' });
+  const file = parseInput({ name: 'memory-atlas-conversations.json', text });
+  assert.equal(file[0].date, null);
+  assert.equal(pasted[0].id, file[0].id);
+  assert.notEqual(pasted[0].date, null);
+  assert.equal(pasted[1].date, file[1].date);
+  assert.deepEqual(pasted[0].turns.map(turn => turn.role), ['user', 'assistant']);
+  assert.equal(file[1].turns[0].text, '含引号 "以及"\n换行。');
+  assert.throws(() => parseInput({ text: fence + 'json\n' + text.slice(0,-4) }), /JSON 格式不完整/);
 });
 
 test('untrusted HTML is reduced to text without executing or resolving resources', () => {

@@ -18,6 +18,33 @@ function queueConversation(pending, conversation) {
   if (JSON.stringify(next).length > 4e6) throw new Error('待传内容超过 4 MB，请先同步');
   return next;
 }
+async function snapshots(tabIds) {
+  if (!Array.isArray(tabIds) || !tabIds.length || tabIds.length > 20 ||
+    tabIds.some((id) => !Number.isInteger(id))) throw new Error('每次请选择 1–20 个对话标签页');
+  const opened = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
+  const byTab = new Map(opened.map((tab) => [tab.id, tab]));
+  const rows = [], errors = [];
+  for (const tabId of new Set(tabIds)) {
+    const tab = byTab.get(tabId);
+    const id = chatId(tab?.url);
+    const label = tab?.title || '标签页';
+    try {
+      if (!id) throw new Error('对话标签页已关闭或切换。');
+      let result;
+      try {
+        result = await chrome.tabs.sendMessage(tabId, { type: 'SNAPSHOT_OPEN', id });
+      } catch {
+        throw new Error('请刷新 ChatGPT 对话，等内容载入后再试。');
+      }
+      if (result?.error) throw new Error(result.error);
+      verifyConversation(result?.conversation, id);
+      rows.push({ label, conversation: result.conversation });
+    } catch (error) {
+      errors.push(label + ' · ' + error.message);
+    }
+  }
+  return { rows, errors };
+}
 async function flush(){
   const tabs=await chrome.tabs.query({url:SITE+'/*'});if(!tabs.length)return {ok:false,error:'已暂存；请打开 Memory Atlas 并允许接收'};
   const state=await chrome.storage.local.get(['pending','synced']),pending=state.pending??{},synced=state.synced??{};
@@ -40,27 +67,26 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
       await chrome.storage.local.set({enabled,pending});return {ok:true};
     }
     if(message.type==='FLUSH'&&(isPopup||sender.url?.startsWith(SITE+'/')))return await flush();
-    if (message.type === 'IMPORT_OPEN' && isPopup) {
-      if (!Array.isArray(message.tabs) || !message.tabs.length || message.tabs.length > 20 ||
-        message.tabs.some((id) => !Number.isInteger(id))) throw new Error('每次请选择 1–20 个对话标签页');
-      const opened = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
-      const byTab = new Map(opened.map((tab) => [tab.id, tab]));
+    if (isPopup && (message.type === 'IMPORT_OPEN' || message.type === 'EXPORT_OPEN')) {
+      const { rows, errors } = await snapshots(message.tabs);
+      if (!rows.length) return { ok: false, error: errors.join('\n') };
+      if (message.type === 'EXPORT_OPEN') {
+        return {
+          ok: true,
+          errors,
+          // The capture date marks the first visit, not when the chat began.
+          conversations: rows.map(({ conversation }) => ({ ...conversation, date: null })),
+        };
+      }
       const state = await chrome.storage.local.get('pending');
       let pending = state.pending ?? {};
       let count = 0;
-      const errors = [];
-      for (const tabId of new Set(message.tabs)) {
-        const tab = byTab.get(tabId);
-        const id = chatId(tab?.url);
+      for (const { label, conversation } of rows) {
         try {
-          if (!id) throw new Error('对话标签页已关闭或切换。');
-          const result = await chrome.tabs.sendMessage(tabId, { type: 'SNAPSHOT_OPEN', id });
-          if (result?.error) throw new Error(result.error);
-          verifyConversation(result?.conversation, id);
-          pending = queueConversation(pending, result.conversation);
+          pending = queueConversation(pending, conversation);
           count++;
         } catch (error) {
-          errors.push((tab?.title || '标签页') + ' · ' + error.message);
+          errors.push(label + ' · ' + error.message);
         }
       }
       if (!count) return { ok: false, error: errors.join('\n') };

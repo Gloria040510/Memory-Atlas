@@ -22,7 +22,7 @@ self.addEventListener(
         try {
           const text =
             typeof input.text === 'function' ? await input.text() : input.text;
-          const rows = parseInput({ name, text });
+          const rows = parseInput({ name, text, date: input.date });
           for (let row of rows) {
             if (preview) {
               previewRows.set(row.id, { id: row.id, title: row.title, date: row.date });
