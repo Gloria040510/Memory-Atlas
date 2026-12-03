@@ -1,7 +1,8 @@
+import { firMesh, firRadius, garlandLights } from '../dist/snow-fir.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { treePositions, treeLabels } from '../dist/tree-scene.js';
-import { treeProjector, treeParticles, ornamentPosition, treeWood } from '../dist/tree-volume.js';
+import { treeProjector, ornamentPosition, treeWood } from '../dist/tree-volume.js';
 
 test('turning the tree moves an ornament from the near side to the far side', () => {
   const view = { x: 35, y: -20, zoom: 1.22, yaw: 0, pitch: 0 };
@@ -15,13 +16,14 @@ test('turning the tree moves an ornament from the near side to the far side', ()
   assert.ok(Math.abs(treeProjector({ ...view, yaw: 360 })(ornament).x - front(ornament).x) < 1e-9);
 });
 
-test('fir geometry has particles on all sides and along the full crown', () => {
-  const particles = treeParticles();
-  assert.ok(particles.length > 5000);
-  for (const sign of [-1, 1]) {
-    assert.ok(particles.some(point => point.z * sign > 150 && point.y > 350));
-    assert.ok(particles.some(point => point.x * sign > 15 && point.y < 150));
-  }
+test('four snowy skirts widen toward the floor and narrow between tiers', () => {
+  const mesh = firMesh();
+  const rims = [144, 201, 266, 355].map(firRadius);
+  assert.ok(rims.every((r, i) => !i || r > rims[i - 1]));
+  for (const [i, waist] of [151, 213, 290].entries()) assert.ok(firRadius(waist) < rims[i] * .94);
+  assert.ok(mesh.points.some(p => p.z < -125) && mesh.points.some(p => p.z > 125));
+  assert.ok(mesh.indices.every(index => index < mesh.points.length));
+  assert.ok(garlandLights().every(p => Number.isFinite(p.z)));
 });
 
 test('the trunk reaches the floor and roots extend around it', () => {

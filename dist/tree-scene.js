@@ -161,53 +161,23 @@ export function winterHall(svg) {
 }
 
 export function treeArtwork(svg) {
-  const scene = svg('g', { class: 'tree-artwork', 'aria-hidden': 'true' });
-  const light = svg('radialGradient', { id: 'atlas-winter-light' });
-  light.append(
-    svg('stop', { offset: '0%', 'stop-color': '#ffd592', 'stop-opacity': 0.58 }),
-    svg('stop', { offset: '100%', 'stop-color': '#e8a85a', 'stop-opacity': 0 }),
-  );
-  scene.append(light);
-  // Project the cone and its winding ribbons into a small set of SVG draw groups.
-  const dots = Array.from({ length: 12 }, () => []);
-  for (let index = 0; index < 4000; index++) {
-    const depth = Math.sqrt(random('fir-y-' + index));
-    const angle = random('fir-a-' + index) * Math.PI * 2;
-    const radius = depth * 227 * (0.69 + 0.31 * random('fir-r-' + index));
-    const ribbon = index >= 3110;
-    const turn = depth * 37.5 + (index % 2) * 1.17;
-    const phase = ribbon ? turn + (angle - Math.PI) * 0.16 : angle;
-    const z = Math.sin(phase);
-    const x = center + Math.cos(phase) * (ribbon ? depth * 220 : radius);
-    const y = 69 + depth * 357 + z * (ribbon ? 21 : 15) * depth;
-    const group = ribbon ? 8 + index % 4 : (z > 0 ? 4 : 0) + Math.floor(random('fir-light-' + index) * 4);
-    dots[group].push('M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'h.02');
-  }
-  for (const [index, path] of dots.entries()) {
-    scene.append(svg('path', {
-      class: 'fir-particles' + (index >= 8 ? ' fir-ribbon' : ''),
-      d: path.join(''), 'stroke-width': [0.65, 0.92, 1.23, 1.67][index % 4],
-      opacity: index >= 8 ? 0.76 : index >= 4 ? 0.58 : 0.27,
-      style: '--light-delay:' + (-index * 0.73) + 's',
-    }));
-  }
-  const lights = svg('g', { class: 'winter-lights' });
-  for (const [index, [x, y]] of [[450, 56], [430, 139], [482, 173], [395, 216], [503, 225], [355, 277], [445, 307], [539, 284], [321, 352], [394, 376], [526, 364], [568, 389]].entries()) {
-    lights.append(svg('circle', {
-      cx: x, cy: y, r: index === 0 ? 57 : 14,
-      fill: 'url(#atlas-winter-light)', style: '--light-delay:' + (-index * 0.83) + 's',
-    }));
-  }
-  scene.append(lights);
-  return scene;
+  return svg('image', { class: 'tree-artwork fir-fallback', href: 'media/snow-fir.webp',
+    x: 289.55, y: 58.2, width: 320.9, height: 376, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
 }
 
-export function treeTopper(svg, star) {
+export function treeTopper(svg) {
   const topper = svg('g', { class: 'tree-topper', 'aria-hidden': 'true' });
-  topper.append(svg('circle', { r: 17 }), star(14, 'tree-star'), star(4.5, 'tree-star-center'));
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const angle = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 8.6 : 18.7;
+    return [Math.cos(angle) * r, Math.sin(angle) * r];
+  });
+  topper.append(svg('polygon', { class: 'tree-star', points: star.map(p => p.join(',')).join(' ') }));
+  for (let i = 0; i < 10; i += 2) {
+    const [ax, ay] = star[i], [bx, by] = star[i + 1];
+    topper.append(svg('path', { d: `M0 0L${ax} ${ay}L${bx} ${by}Z`, fill: ['#fff4bd','#e7a64e','#f3c679','#b97d36','#fff0ae'][i / 2] }));
+  }
   return topper;
 }
-
 
 export function winterAtmosphere(svg) {
   const air = svg('g', { class: 'winter-atmosphere', 'aria-hidden': 'true', 'clip-path': 'url(#atlas-hall-crop)' });

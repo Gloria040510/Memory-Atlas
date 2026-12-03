@@ -413,7 +413,7 @@ export function mountGrowth(api) {
       })
       .join('\n');
     svg.prepend(style);
-    const imageAssets = [...svg.querySelectorAll('.winter-hall-image, .winter-letter-image')];
+    const imageAssets = [...svg.querySelectorAll('.winter-hall-image, .winter-letter-image, .fir-fallback')];
     await Promise.all(imageAssets.map(async (asset) => {
       try {
         const response = await fetch(asset.getAttribute('href'));

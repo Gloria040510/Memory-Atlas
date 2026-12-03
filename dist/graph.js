@@ -53,7 +53,7 @@ export class AtlasGraph {
     this.edgeElements = [];
     this.frame = letterFrame(svg, star);
     this.hall = winterHall(svg);
-    this.topper = treeTopper(svg, star);
+    this.topper = treeTopper(svg);
     const canvas = document.createElement('canvas');
     this.volume = new TreeVolume(canvas);
     if (this.volume.context) {

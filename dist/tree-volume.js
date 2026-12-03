@@ -1,3 +1,5 @@
+import { SnowFir, firRadius, garlandLights } from './snow-fir.js';
+
 const width = 900;
 const height = 514;
 const centerX = width / 2;
@@ -28,62 +30,16 @@ function seeded(seed) {
   };
 }
 
-function crown(y) {
-  return 8 + 207 * Math.max(0, (y - 75) / 360) ** 0.91;
-}
-
 export const treeTop = { x: 0, y: 57, z: 0 };
 
 export function ornamentPosition(point, id, important) {
   let hash = 0;
   for (const char of id) hash = (Math.imul(31, hash) + char.codePointAt(0)) >>> 0;
-  const ring = crown(point.y) * 0.9;
+  const ring = Math.max(7, firRadius(Math.min(point.y, 401)));
   const x = Math.max(-ring * 0.97, Math.min(ring * 0.97, point.x - centerX));
   const y = point.y - 6 + hash % 12;
   const sign = important || hash % 4 !== 0 ? 1 : -1;
   return { x, y, z: sign * Math.sqrt(ring * ring - x * x) };
-}
-
-export function treeParticles() {
-  const rand = seeded(27093);
-  const points = [];
-  const add = (x, y, z, size, tone, alpha) => points.push({ x, y, z, size, tone, alpha, phase: rand() * tau });
-  for (let tier = 0; tier < 16; tier++) {
-    const y = 91 + tier * 21.6;
-    const length = crown(y);
-    const branches = 7 + Math.floor(tier * 0.71);
-    for (let branch = 0; branch < branches; branch++) {
-      const angle = tau * branch / branches + tier * 1.83 + (rand() - 0.5) * 0.31;
-      const extent = length * (0.81 + rand() * 0.24);
-      const droop = 10 + rand() * 19;
-      for (let i = 0; i < 25; i++) {
-        const t = 0.16 + rand() * 0.89;
-        const twig = (rand() - 0.5) * (2 + 32 * Math.sin(t * Math.PI));
-        const tipAngle = angle + 0.14 * t + twig / Math.max(19, extent);
-        const radius = extent * t + (rand() - 0.5) * 8;
-        const py = y - droop * (1 - t) + Math.sin(Math.PI * t) * 8 + (rand() - 0.5) * (4 + 11 * (1 - t));
-        const glitter = rand();
-        const tone = glitter > 0.95 ? 3 : glitter > 0.77 ? 2 : glitter > 0.36 ? 1 : 0;
-        add(Math.cos(tipAngle) * radius, py, Math.sin(tipAngle) * radius, 0.72 + rand() * 1.59, tone, 0.3 + rand() * 0.6);
-      }
-    }
-  }
-  for (let i = 0; i < 175; i++) {
-    const t = i / 174;
-    const y = 83 + t * 340;
-    const angle = tau * (t * 3.7 + 0.07 * Math.sin(t * 10)) + (rand() - 0.5) * 0.16;
-    const radius = crown(y) * (0.87 + rand() * 0.065);
-    const spark = rand();
-    add(Math.cos(angle) * radius, y + (rand() - 0.5) * (4 + 11 * t), Math.sin(angle) * radius,
-      0.7 + rand() * 1.78, spark > 0.98 ? 4 : spark > 0.52 ? 3 : 2, 0.43 + rand() * 0.46);
-  }
-  for (let i = 0; i < 125; i++) {
-    const y = 387 + rand() * 58;
-    const angle = rand() * tau;
-    const radius = 2 + rand() * (y > 436 ? 20 : 7);
-    add(Math.cos(angle) * radius, y, Math.sin(angle) * radius, 1.0 + rand() * 1.5, 1, 0.32 + rand() * 0.37);
-  }
-  return points;
 }
 
 export function treeWood() {
@@ -112,8 +68,9 @@ export function treeWood() {
         const lit = (0.42 + 0.59 * light) * (0.55 + 0.45 * Math.exp(-distance / 186));
         const inShadow = rooted ? 0.78 + 0.22 * top : 1;
         const bump = (grain[side] + (rand() - 0.5) * 8) * inShadow;
-        const color = `rgb(${Math.round(19 + 70 * lit * inShadow + bump)},${Math.round(23 + 48 * lit * inShadow + bump * 0.7)},${Math.round(21 + 29 * lit + bump * 0.48)})`;
-        const opacity = rooted ? Math.min(1, 1.55 - taper * 1.08) : Math.min(1, 0.05 + taper * 1.7);
+        const snow = rooted ? Math.max(0, top - .41) * (.5 + .5 * Math.sin(a.x * .055 + a.z * .09)) : 0;
+        const color = `rgb(${Math.round(19 + 70 * lit * inShadow + bump + snow * 37)},${Math.round(23 + 48 * lit * inShadow + bump * 0.7 + snow * 40)},${Math.round(21 + 29 * lit + bump * 0.48 + snow * 39)})`;
+        const opacity = rooted ? 1 : Math.min(1, 0.05 + taper * 1.7);
         const groove = 0.48 + 0.26 * Math.sin(side * 3.4 + row * 0.44);
         surfaces.push({ vertices, color, opacity, groove, light });
       }
@@ -208,7 +165,7 @@ export function treeFootprint(project) {
 export function treeOutline(project) {
   const points = [project({ x: 0, y: 38, z: 0 })];
   for (const y of [85, 135, 185, 235, 285, 335, 385, 438]) {
-    const radius = crown(y) + 16;
+    const radius = firRadius(y) + 18;
     for (let i = 0; i < 12; i++) {
       const angle = i * tau / 12;
       points.push(project({ x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius }));
@@ -233,48 +190,33 @@ export function treeOutline(project) {
 
 const colors = ['96,116,143', '157,143,98', '236,176,100', '255,222,161', '255,244,208'];
 
-// Boughs radiate from the trunk in irregular whorls, with a darker inner crown.
-function firCrown() {
-  const rand = seeded(61127);
-  const faces = [], sprays = [];
-  const polar = (a, r, y) => ({ x: Math.cos(a) * r, y, z: Math.sin(a) * r });
-  for (let tier = 0; tier < 13; tier++) {
-    const y = 83 + tier * 27.2;
-    const r = crown(y);
-    const count = 8 + Math.floor(tier * 0.65);
-    const phase = tier * 2.4;
-    for (let i = 0; i < count; i++) {
-      const a = i * tau / count + phase;
-      const b = a + tau / count;
-      const rise = Math.min(41, 10 + tier * 3.3);
-      const vertices = [polar(a, r * 0.17, y - rise), polar(b, r * 0.17, y - rise),
-        polar(b, r * 0.47, y + 3), polar(a, r * 0.47, y + 3)];
-      faces.push({ vertices, color: '#112620', opacity: 1 });
-      for (let j = 0; j < 2; j++) {
-        const angle = a + (j + rand() * 0.65) * Math.PI / count;
-        const tip = r * (0.72 + rand() * 0.29) * (j ? 1 : 0.83);
-        sprays.push({
-          start: polar(angle - 0.05, r * 0.09, y - rise),
-          end: polar(angle, tip, y + (rand() - 0.4) * 22),
-          breadth: 3 + r * (0.058 + rand() * 0.046),
-          light: (1 + Math.cos(angle + 1.1)) * 0.5,
-        });
-      }
+function snowDrifts() {
+  const rand = seeded(14021), clumps = [];
+  const patches = [[-81, 23, 73, 29], [58, 21, 78, 24], [-24, 46, 43, 16], [121, 40, 41, 15]];
+  for (const [x, z, rx, rz] of patches) {
+    for (let i = 0; i < 105; i++) {
+      const angle = rand() * tau, radius = Math.sqrt(rand());
+      clumps.push({ x: x + rx * radius * Math.cos(angle), z: z + rz * radius * Math.sin(angle),
+        y: 448 - 4 * (1 - radius), size: (4 + rand() * 10) * (1.2 - radius * .56) });
     }
   }
-  return { faces, sprays };
+  return clumps;
 }
 
-function branchMaterials(image) {
-  return [0.48, 0.68, 0.86, 1.02].map(brightness => {
-    const sprite = document.createElement('canvas');
-    sprite.width = image.naturalWidth;
-    sprite.height = image.naturalHeight;
-    const ctx = sprite.getContext('2d');
-    ctx.filter = `saturate(0.72) brightness(${brightness})`;
-    ctx.drawImage(image, 0, 0);
-    return sprite;
-  });
+function snowTexture() {
+  const sprite = document.createElement('canvas');
+  sprite.width = 64; sprite.height = 32;
+  const ctx = sprite.getContext('2d'), rand = seeded(1208);
+  const colors = ['#5e625e', '#858985', '#a6aaa3', '#c1c4bb', '#d7d5c7'];
+  for (let i = 0; i < 2400; i++) {
+    const a = rand() * tau, r = Math.sqrt(rand()), x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (r > .79 + .08 * Math.sin(5 * a) + rand() * .14) continue;
+    const light = Math.min(4, Math.max(0, Math.floor(2.1 - y * 1.9 - x * .6 + rand() * 1.55 - r)));
+    ctx.fillStyle = colors[light];
+    ctx.globalAlpha = .3 + rand() * .5;
+    ctx.fillRect(32 + 30 * x, 16 + 14 * y, 1 + rand() * 3, 1 + rand() * 2);
+  }
+  return sprite;
 }
 
 function lightSprite(color, glow) {
@@ -300,17 +242,15 @@ export class TreeVolume {
     canvas.height = height * density;
     this.context.scale(density, density);
     this.wood = treeWood();
-    this.crown = firCrown();
-    const branch = new Image();
-    branch.onload = () => {
-      this.needles = branchMaterials(branch);
+    this.snow = snowDrifts();
+    this.snowSprite = snowTexture();
+    this.crown = new SnowFir(canvas.width, canvas.height, () => {
       if (this.project) this.setView(this.project);
-    };
-    branch.src = new URL('./media/noble-fir-bough.webp', import.meta.url).href;
+    });
     this.still = document.createElement('canvas');
     this.still.width = canvas.width;
     this.still.height = canvas.height;
-    this.particles = [...treeParticles(), ...this.wood.floorLights];
+    this.lamps = garlandLights();
     this.embers = this.wood.floorLights
       .filter((point, index) => index % 6 === 0 && Math.hypot(point.x, point.z) < 268);
     this.sprites = colors.map((color, tone) => lightSprite(color, tone >= 2));
@@ -321,19 +261,19 @@ export class TreeVolume {
     if (!this.context) return;
     this.project = project;
     this.foot = treeFootprint(project);
-    this.projected = this.particles.map(point => ({ ...project(point), point }));
+    this.projected = this.wood.floorLights.map(point => ({ ...project(point), point }));
     this.projected.sort((a, b) => a.depth - b.depth);
-    this.projectedWood = [...this.wood.surfaces, ...this.crown.faces].map(({ vertices, color, opacity, groove, light }) => {
+    this.projectedWood = this.wood.surfaces.map(({ vertices, color, opacity, groove, light }) => {
       const points = vertices.map(project);
       const depth = points.reduce((sum, point) => sum + point.depth, 0) / points.length;
       return { points, color, opacity, groove, light, depth };
     });
-    for (const spray of this.crown.sprays) {
-      const start = project(spray.start), end = project(spray.end);
-      this.projectedWood.push({ start, end, spray, depth: 0.33 * start.depth + 0.67 * end.depth });
+    for (const clump of this.snow) {
+      const center = project(clump);
+      this.projectedWood.push({ snow: center, radius: clump.size * center.scale, depth: center.depth });
     }
     this.projectedWood.sort((a, b) => a.depth - b.depth);
-    this.fairyLights = this.projected.filter(({ point, depth }) => point.tone >= 3 && depth > 30 && point.phase < 1.6);
+    this.fairyLights = this.lamps.map(point => ({ point, ...project(point) })).filter(p => p.depth > 30);
     this.projectedContact = this.wood.contact.map(({ track, girth }) => ({
       line: track.map(project), girth,
     }));
@@ -403,19 +343,10 @@ export class TreeVolume {
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
     let face = 0;
-    const drawFace = ({ points, color, opacity, groove, light, spray, start, end }) => {
-      if (spray) {
-        const dx = end.x - start.x, dy = end.y - start.y;
-        const breadth = spray.breadth * end.scale;
-        if (!this.needles) return;
-        ctx.save();
-        ctx.globalAlpha = 1;
-        ctx.translate(start.x, start.y);
-        ctx.rotate(Math.atan2(dy, dx));
-        if (dx < 0) ctx.scale(1, -1);
-        const light = Math.max(0, Math.min(3, Math.round(spray.light * 1.45 + (end.depth / 220 + 1) * 0.88)));
-        ctx.drawImage(this.needles[light], 0, -breadth, Math.max(breadth * 1.6, Math.hypot(dx, dy)), breadth * 2.5);
-        ctx.restore();
+    const drawFace = ({ points, color, opacity, groove, light, snow, radius }) => {
+      if (snow) {
+        ctx.globalAlpha = .73;
+        ctx.drawImage(this.snowSprite, snow.x - radius, snow.y - radius * .37, radius * 2, radius * .54);
         return;
       }
       ctx.globalAlpha = opacity;
@@ -425,7 +356,6 @@ export class TreeVolume {
       ctx.closePath();
       ctx.fillStyle = color;
       ctx.fill();
-      if (groove === undefined) return;
       const [a, b, c, d] = points;
       if (Math.hypot(a.x - b.x, a.y - b.y) < 1.1) return;
       const tip = groove + 0.08;
@@ -447,6 +377,7 @@ export class TreeVolume {
     }
     while (face < this.projectedWood.length) drawFace(this.projectedWood[face++]);
     ctx.globalAlpha = 1;
+    this.crown.draw(ctx, this.project, width, height);
   }
 
   paint() {
