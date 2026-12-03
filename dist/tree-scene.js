@@ -160,7 +160,7 @@ export function winterHall(svg) {
   return hall;
 }
 
-export function treeArtwork(svg, star) {
+export function treeArtwork(svg) {
   const scene = svg('g', { class: 'tree-artwork', 'aria-hidden': 'true' });
   const light = svg('radialGradient', { id: 'atlas-winter-light' });
   light.append(
@@ -199,26 +199,13 @@ export function treeArtwork(svg, star) {
     }));
   }
   scene.append(lights);
-  const topper = svg('g', { class: 'tree-topper', transform: 'translate(450 56)' });
-  topper.append(svg('circle', { r: 25 }), star(19, 'tree-star'), star(8, 'tree-star-center'));
-  scene.append(topper);
   return scene;
 }
 
-export function treeGrip(svg) {
-  return svg('path', {
-    class: 'tree-grip', fill: 'transparent', 'aria-hidden': 'true',
-    d: 'M424 48Q450 24 477 48L477 84L682 435Q450 471 218 435L424 84Z',
-  });
-}
-
-export function treeTransform(x, y, zoom, yaw) {
-  const angle = yaw * Math.PI / 180;
-  const a = zoom * Math.cos(angle);
-  const b = zoom * Math.sin(angle) * 0.11;
-  const c = zoom * Math.sin(angle) * 0.09;
-  const d = zoom;
-  return [a, b, c, d, 450 + x - a * 450 - c * 257, 257 + y - b * 450 - d * 257];
+export function treeTopper(svg, star) {
+  const topper = svg('g', { class: 'tree-topper', 'aria-hidden': 'true' });
+  topper.append(svg('circle', { r: 25 }), star(21, 'tree-star'), star(8, 'tree-star-center'));
+  return topper;
 }
 
 

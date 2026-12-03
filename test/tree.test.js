@@ -1,13 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { treePositions, treeLabels, treeTransform } from '../dist/tree-scene.js';
+import { treePositions, treeLabels } from '../dist/tree-scene.js';
+import { treeProjector, treeParticles, ornamentPosition } from '../dist/tree-volume.js';
 
-test('rotation and zoom preserve the tree pivot before translation', () => {
-  assert.deepEqual(treeTransform(0, 0, 1, 0), [1, 0, 0, 1, 0, 0]);
-  const [a, b, c, d, e, f] = treeTransform(35, -20, 1.22, 36);
-  assert.ok(Math.abs(a * 450 + c * 257 + e - 485) < 1e-9);
-  assert.ok(Math.abs(b * 450 + d * 257 + f - 237) < 1e-9);
-  assert.ok(a < d && b > 0 && c > 0);
+test('turning the tree moves an ornament from the near side to the far side', () => {
+  const view = { x: 35, y: -20, zoom: 1.22, yaw: 0, pitch: 0 };
+  const front = treeProjector(view);
+  const reverse = treeProjector({ ...view, yaw: 180 });
+  assert.deepEqual(front({ x: 0, y: 257, z: 0 }), { x: 485, y: 237, depth: 0, scale: 1.22 });
+  const ornament = ornamentPosition({ x: 515, y: 353 }, 'topic-1', true);
+  assert.ok(front(ornament).depth > 0);
+  assert.ok(reverse(ornament).depth < 0);
+  assert.ok(front(ornament).scale > reverse(ornament).scale);
+  assert.ok(Math.abs(treeProjector({ ...view, yaw: 360 })(ornament).x - front(ornament).x) < 1e-9);
+});
+
+test('fir geometry has particles on all sides and along the full crown', () => {
+  const particles = treeParticles();
+  assert.ok(particles.length > 5000);
+  for (const sign of [-1, 1]) {
+    assert.ok(particles.some(point => point.z * sign > 150 && point.y > 350));
+    assert.ok(particles.some(point => point.x * sign > 15 && point.y < 150));
+  }
 });
 
 test('the Christmas tree gives every visible node a stable spot at full density', () => {

@@ -381,7 +381,15 @@ export function mountGrowth(api) {
     );
   };
   $('#export-graph').onclick = safe(async () => {
-    const svg = $('#graph').cloneNode(true);
+    const graph = $('#graph');
+    const svg = graph.cloneNode(true);
+    const volume = svg.querySelector('foreignObject.tree-volume');
+    if (volume) {
+      const image = document.createElementNS(svg.namespaceURI, 'image');
+      for (const { name, value } of volume.attributes) image.setAttribute(name, value);
+      image.setAttribute('href', graph.querySelector('.tree-volume canvas').toDataURL());
+      volume.replaceWith(image);
+    }
     svg.removeAttribute('hidden');
     svg.setAttribute('style', 'width:1200px;height:686px;background:#10221a');
     svg.setAttribute('viewBox', '0 0 900 514');
